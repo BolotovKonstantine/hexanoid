@@ -1,0 +1,2 @@
+# Изумруд: прямоугольная ступенчатая огранка
+stone = box(1.0, 0.76, 0.5, at=(0, 0, 0)) | bevel(vertical, 0.18, segs=1) | bevel(top_rim, 0.14, segs=1) | flat() | mat("gem", color=(0.05, 0.80, 0.38), metallic=0.1, roughness=0.04, emissive=(0.0, 0.20, 0.07))
