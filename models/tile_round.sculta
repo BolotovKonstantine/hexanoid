@@ -1,0 +1,2 @@
+# Плитка: чешуя
+tile = cyl(0.42, 0.4, segs=14) | bevel(top_rim, 0.06, segs=1) | align(z, max, 0) | flat() | mat("tile", color=(1, 1, 1), metallic=0.1, roughness=0.42)

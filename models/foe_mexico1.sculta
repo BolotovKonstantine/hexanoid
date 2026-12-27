@@ -1,0 +1,10 @@
+# Колибри
+body = sphere(0.42, segs=18, rings=12) | scale(0.7200000000000001, 1.25, 0.8) | add(sphere(0.32, segs=16, rings=10) | move(0, -0.56, 0.1)) | smooth(50) | mat("teal", color=(0.08, 0.58, 0.60), metallic=0.05, roughness=0.25)
+belly = sphere(0.33, segs=16, rings=10) | scale(0.76, 1.1, 0.7) | move(0, -0.1, 0.17) | smooth(50) | mat("pink", color=(0.95, 0.42, 0.60), metallic=0.05, roughness=0.25)
+tail = extrude2d([(-0.1, 0.4), (0.1, 0.4), (0.26, 1.05), (0, 0.96), (-0.26, 1.05)], -0.05, 0.05) | flat() | mat("teal", color=(0.08, 0.58, 0.60), metallic=0.05, roughness=0.25)
+wingR = extrude2d([(0.2, -0.3), (0.765, -0.42), (1.1700000000000002, -0.1), (0.9450000000000001, 0.22), (0.25, 0.3)], 0.04, 0.12) | flat() | mat("leaf", color=(0.16, 0.60, 0.26), metallic=0, roughness=0.35)
+wingL = extrude2d([(-0.25, 0.3), (-0.9450000000000001, 0.22), (-1.1700000000000002, -0.1), (-0.765, -0.42), (-0.2, -0.3)], 0.04, 0.12) | flat() | mat("leaf", color=(0.16, 0.60, 0.26), metallic=0, roughness=0.35)
+beak = cone(0.05, 0.02, 0.8, segs=10) | rot(90, 0, 0) | move(0, -1.200, 0.12) | flat() | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.25)
+
+eyes = sphere(0.085, segs=14, rings=8) | move(-0.17, -0.62, 0.33) | add(sphere(0.085, segs=14, rings=8) | move(0.17, -0.62, 0.33)) | smooth(60) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
+pupils = sphere(0.047, segs=10, rings=6) | move(-0.17, -0.62, 0.391) | add(sphere(0.047, segs=10, rings=6) | move(0.17, -0.62, 0.391)) | smooth(60) | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.25)

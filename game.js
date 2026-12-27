@@ -108,7 +108,7 @@ function make(name, color) {
   const o = new THREE.Group();
   for (const p of kit[name]) {
     const m = new THREE.Mesh(p.g, color && p.kind === 'enamel' ? tinted(p, color) : p.mat);
-    m.castShadow = m.receiveShadow = true;
+    m.castShadow = m.receiveShadow = true; m.name = p.name;
     o.add(m);
   }
   return o;
@@ -157,22 +157,37 @@ function visit(ci) {
   [[19.2, -3.4, 0.3], [22.2, -4.6, -0.4], [20.4, -6.6, 0.9]].forEach(([x, y, a], n) => {
     const m = makeStone(ci, n); m.scale.setScalar(2.1); m.position.set(x, y, -1.3); m.rotation.z = a; decor.add(m);
   });
-  tableGoal.set(c.table); floorGoal.set(c.floor); pipeMat.color.set(c.pipe);
-  if (first) { table.material.color.copy(tableGoal); floorColor.copy(floorGoal); }
+  tableGoal.set(c.table); pipeMat.color.set(c.pipe);
+  if (first) { table.material.color.copy(tableGoal); }
   document.documentElement.style.setProperty('--table', c.table);
 }
-const tiles = [], M = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), S1 = new THREE.Vector3(1, 1, 1), COL = new THREE.Color();
-for (let c = -9; c <= 9; c++) for (let r = -10; r <= 9; r++) {
-  const x = c * 1.5, y = (r + (c & 1) / 2) * Math.sqrt(3) + 0.2;
-  if (y < TOP + 1 && y > -17 && Math.abs(x) < 14) tiles.push({ x, y, k: rnd(0.86, 1.12), z: 0 });
-}
-const floor = new THREE.InstancedMesh(kit.hex[0].g, kit.hex[0].mat, tiles.length);
+const M = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), S1 = new THREE.Vector3(1, 1, 1), COL = new THREE.Color();
+// Раскладки плиток: шаг по x и y, сдвиг через столбец или через ряд
+const GRIDS = { square: [0.8, 0.8, 0, 0], rhomb: [1.14, 0.57, 0, 0.57], round: [0.86, 0.72, 0, 0.43], hex: [0.75, 0.866, 0.433, 0] };
+const FLOOR_MAX = 1700;
+const floor = new THREE.InstancedMesh(kit.tile_hex[0].g, kit.tile_hex[0].mat, FLOOR_MAX);
 floor.receiveShadow = true; floor.frustumCulled = false; scene.add(floor);
-const floorColor = new THREE.Color(), floorGoal = floorColor.clone();
+let tiles = [];
+// Выкладывает мозаику страны. Время суток зависит от номера уровня: день, закат, ночь
+const HOURS = [['#ffffff', 1], ['#ffc9a0', 0.92], ['#8f9ce0', 0.86]].map(([c, k]) => new THREE.Color(c).multiplyScalar(k));
+function pave(ci, hour) {
+  const c = COUNTRIES[ci], [dx, dy, sy, sx] = GRIDS[c.tile], mural = paintMural(c.id), base = new THREE.Color(c.floor);
+  floor.geometry = kit['tile_' + c.tile][0].g; tiles = [];
+  for (let i = -20; i <= 20; i++) for (let j = -32; j <= 34; j++) {
+    const x = i * dx + (j & 1 ? sx : 0), y = j * dy + (i & 1 ? sy : 0);
+    if (Math.abs(x) > 13.2 || y < -16.8 || y > TOP + 0.6 || tiles.length >= FLOOR_MAX) continue;
+    // Приглушаем рисунок, чтобы мяч и камни читались поверх него
+    const color = mural(x, y, new THREE.Color()).lerp(base, 0.34).multiply(HOURS[hour]).multiplyScalar(0.62 * rnd(0.88, 1.1));
+    tiles.push({ x, y, color, now: tiles.length < was.length ? was[tiles.length] : color.clone() });
+  }
+  was = tiles.map(t => t.now); floor.count = tiles.length;
+}
+let was = [];
 const waves = [];
 const wave = (x, y, a = 1) => { if (!CALM) { waves.push({ x, y, a, t: 0 }); if (waves.length > 7) waves.shift(); } };
 function drawFloor(dt) {
-  floorColor.lerp(floorGoal, 1 - Math.exp(-dt * 3)); table.material.color.lerp(tableGoal, 1 - Math.exp(-dt * 3));
+  const ease = 1 - Math.exp(-dt * 3);
+  table.material.color.lerp(tableGoal, ease);
   for (const w of waves) w.t += dt;
   while (waves[0] && waves[0].t > 1.6) waves.shift();
   tiles.forEach((t, i) => {
@@ -183,7 +198,7 @@ function drawFloor(dt) {
     }
     M.makeTranslation(t.x, t.y, -0.72 + h * 0.34);
     floor.setMatrixAt(i, M);
-    floor.setColorAt(i, COL.copy(floorColor).multiplyScalar(t.k + h * 1.5));
+    floor.setColorAt(i, COL.copy(t.now.lerp(t.color, ease)).multiplyScalar(1 + h * 1.3));
   });
   floor.instanceMatrix.needsUpdate = floor.instanceColor.needsUpdate = true;
 }
@@ -263,7 +278,7 @@ function setPower(p) {
 function loadLevel(i, saved, treasure) {
   drop3(bricks); clearField();
   G.level = i; G.dry = 0; G.foe = 12; G.won = 0; G.net = up('net');
-  visit(LEVELS[i].country);
+  visit(LEVELS[i].country); pave(country, LEVELS[i].n);
   grid = LEVELS[i].map.map(() => Array(COLS).fill(null));
   LEVELS[i].map.forEach((row, r) => [...row].forEach((ch, c) => {
     const def = BRICKS[ch], hp = saved ? saved[r * COLS + c] : ch === 'S' ? (i < 12 ? 2 : 3) : 1;
@@ -489,8 +504,8 @@ function step(dt) {
     G.foe -= dt;
     if (G.foe < 0 && foes.length < 2) {
       G.foe = rnd(11, 18);
-      const mesh = make('drone'), x = Math.random() < 0.5 ? -7 : 7; scene.add(mesh);
-      foes.push({ x, y: TOP + 0.3, x0: x, t: 0, mesh });
+      const kind = Math.random() < 0.5 ? 1 : 2, mesh = make(`foe_${COUNTRIES[country].id}${kind}`), x = Math.random() < 0.5 ? -7 : 7; scene.add(mesh);
+      foes.push({ x, y: TOP + 0.3, x0: x, t: 0, mesh, big: kind === 2 });
     }
   }
   for (const d of [...drops]) {
@@ -508,7 +523,7 @@ function step(dt) {
   }
   for (const l of [...bolts]) {
     l.y += 34 * dt;
-    const b = brickAt(l.x, l.y + 0.5), f = foes.find(f => Math.hypot(f.x - l.x, f.y - l.y) < 1);
+    const b = brickAt(l.x, l.y + 0.5), f = foes.find(f => Math.hypot(f.x - l.x, f.y - l.y) < 1.2);
     if (b || f || l.y > TOP) {
       scene.remove(l.mesh); bolts.splice(bolts.indexOf(l), 1);
       if (f) killFoe(f); else if (b) hitBrick(b, true);
@@ -574,7 +589,7 @@ function moveBall(b, dt) {
     hitBrick(q);
     if (G.state === 'clear') return;
   }
-  const f = foes.find(f => Math.hypot(f.x - b.x, f.y - b.y) < 0.75 + R);
+  const f = foes.find(f => Math.hypot(f.x - b.x, f.y - b.y) < 1.05 + R);
   if (f) {
     const a = Math.atan2(b.x - f.x, b.y - f.y); b.vx = Math.sin(a) * G.speed; b.vy = Math.cos(a) * G.speed;
     killFoe(f);
@@ -777,7 +792,13 @@ function draw(dt) {
   if (!CALM) stoneMat[country].forEach((m, i) => { m.envMapIntensity = 1.6 + Math.sin(performance.now() / 420 + i * 2) * 0.7; });
   net.visible = G.net > 0 && !G.demo;
   for (const l of bolts) l.mesh.position.set(l.x, l.y, 0.4);
-  for (const f of foes) { f.mesh.position.set(f.x, f.y, 1.1); f.mesh.rotation.set(0.35 * Math.sin(f.t * 2), 0.35 * Math.cos(f.t * 2.3), f.t * 3); }
+  for (const f of foes) {
+    // Смотрит на игрока, покачивается, крылья машут
+    const o = f.mesh, flap = Math.sin(f.t * 13) * 0.7;
+    o.position.set(f.x, f.y, 1.1 + Math.sin(f.t * 3) * 0.2); o.scale.setScalar(f.big ? 0.75 : 1.2);
+    o.rotation.set(0.12 * Math.sin(f.t * 2), 0.25 * Math.sin(f.t * 2.3), Math.cos(f.t * 1.1) * 0.35);
+    for (const m of o.children) if (m.name === 'wingR') m.rotation.y = -flap; else if (m.name === 'wingL') m.rotation.y = flap;
+  }
   G.shake *= Math.exp(-dt * 6);
   camera.position.set(eye.x + rnd(-0.4, 0.4) * G.shake, eye.y + rnd(-0.4, 0.4) * G.shake, eye.z);
   renderer.render(scene, camera);
