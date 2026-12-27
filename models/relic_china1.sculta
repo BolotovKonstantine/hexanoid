@@ -1,0 +1,2 @@
+# Монета с квадратом
+coin = cyl(0.8, 0.2, segs=40) | cut(pipe(0.66, 0.36, 0.2) | move(0, 0, 0.14)) | cut(box(0.36, 0.36, 1)) | smooth(35) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)

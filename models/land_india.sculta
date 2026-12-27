@@ -1,0 +1,6 @@
+# Индия: Тадж-Махал
+_d = revolve([(0, 0), (0.95, 0), (1.2, 0.5), (1.1, 1.0), (0.6, 1.5), (0.15, 1.85), (0, 2.1)], segs=24)
+_t = cyl(0.26, 4.0, segs=14, z0=0) | add(sphere(0.36, segs=14, rings=8) | move(0, 0, 4.1))
+hall = box(6.4, 4.0, 0.5, z0=0) | add(box(3.6, 2.4, 2.4, z0=0.4)) | add(_d | move(0, 0, 2.7)) | add(_d | scale(0.42, 0.42, 0.42) | move(-1.35, 0, 2.7)) | add(_d | scale(0.42, 0.42, 0.42) | move(1.35, 0, 2.7)) | add(_t, at=[(-2.8, -1.5, 0), (2.8, -1.5, 0), (-2.8, 1.5, 0), (2.8, 1.5, 0)]) | smooth(35) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
+doors = union([box(w2, 0.2, h, z0=0.5) | add(cyl(w2/2, 0.2, segs=16, axis=y, at=(0, 0, 0.5 + h))) | move(x, -1.2, 0) for (x, w2, h) in [(0, 1.0, 1.1), (-1.25, 0.5, 0.8), (1.25, 0.5, 0.8)]]) | smooth(35) | mat("teal", color=(0.08, 0.58, 0.60), metallic=0.05, roughness=0.25)
+spire = cone(0.12, 0.02, 0.8, segs=10) | align_z0(4.7) | smooth(35) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)

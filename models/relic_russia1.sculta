@@ -1,0 +1,6 @@
+# Матрёшка
+body = revolve([(0, -0.95), (0.5, -0.95), (0.62, -0.5), (0.56, -0.05), (0.36, 0.2), (0, 0.2)], segs=30) | rot(-90, 0, 0) | smooth(35) | mat("red", color=(0.86, 0.13, 0.10), metallic=0.05, roughness=0.2)
+head = sphere(0.44, segs=24, rings=16) | move(0, 0.46, 0) | smooth(60) | mat("gold2", color=(0.98, 0.76, 0.16), metallic=0, roughness=0.2)
+face = sphere(0.29, segs=20, rings=12) | scale(1, 1, 0.7) | move(0, 0.46, 0.29) | smooth(60) | mat("skin", color=(1.0, 0.86, 0.72), metallic=0, roughness=0.3)
+eyes = sphere(0.045, segs=10, rings=6) | move(-0.1, 0.5, 0.48) | add(sphere(0.045, segs=10, rings=6) | move(0.1, 0.5, 0.48)) | smooth(60) | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.3)
+flower = union([sphere(0.13, segs=12, rings=8) | move(0.16*cos(2*pi*i/5), -0.42 + 0.16*sin(2*pi*i/5), 0.56) for i in range(5)]) | smooth(60) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)

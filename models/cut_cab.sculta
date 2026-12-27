@@ -1,0 +1,2 @@
+# Кабошон
+stone = sphere(0.45, segs=24, rings=14) | scale(1.2, 0.95, 0.62) | smooth(80) | mat("stone", color=(1, 1, 1), metallic=0.1, roughness=0.05)

@@ -1,4 +1,0 @@
-# Амфора
-_v = revolve([(0, -0.95), (0.24, -0.95), (0.2, -0.82), (0.5, -0.3), (0.56, 0.1), (0.4, 0.42), (0.2, 0.55), (0.2, 0.78), (0.32, 0.88), (0, 0.88)], segs=36) | rot(-90, 0, 0)
-amphora = _v | smooth(35) | mat("lacquer3", color=(0.10, 0.52, 0.56), metallic=0.1, roughness=0.15)
-handles = torus(0.26, 0.07, segs=24, rings=10) | move(-0.38, 0.52, 0) | add(torus(0.26, 0.07, segs=24, rings=10) | move(0.38, 0.52, 0)) | smooth(60) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)

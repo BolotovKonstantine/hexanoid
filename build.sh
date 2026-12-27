@@ -3,5 +3,5 @@
 set -e
 S=${SCULTA:-npx -y sculta-3d}
 mkdir -p out
-for f in models/*.sculta; do n=$(basename "$f" .sculta); $S eval --strict --scene --out "out/$n.glb" "$f" >/dev/null; done
+ls models/*.sculta | xargs -P 4 -I{} sh -c "$S eval --strict --scene --out out/\$(basename {} .sculta).glb {} >/dev/null"
 node pack.mjs

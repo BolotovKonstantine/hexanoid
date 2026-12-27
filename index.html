@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Арканоид</title>
-<meta name="claude:search" content="Арканоид: браузерная 3D-игра с ракеткой, мячом и блоками, breakout / arkanoid. Игрок двигает ракетку стрелками, разбивает блоки на восьми уровнях, ловит драгоценные камни и ищет спрятанные реликвии. Выглядит как настольная игрушка: кремовый корпус, медные трубы, шестиугольная плитка на жёлтом столе.">
+<meta name="claude:search" content="Арканоид: браузерная 3D-игра с ракеткой, мячом и блоками, breakout / arkanoid, охота за сокровищами по десяти странам. Игрок двигает ракетку стрелками, разбивает блоки на 30 уровнях, ловит самоцветы, ищет спрятанные реликвии и покупает улучшения. Выглядит как настольная игрушка: кремовый корпус, медные трубы, шестиугольная плитка, макеты пирамид, пагод и храмов.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@500;700&display=swap">
 <style>
@@ -24,12 +24,25 @@ h1,h2,.num{font-family:"Dela Gothic One","Arial Black",sans-serif;font-weight:40
 #bonus{min-height:48px}
 #loot{display:grid;grid-template-columns:repeat(4,34px);gap:4px;margin-top:4px;justify-content:end}
 #loot img{width:34px;height:34px}
-#loot img,#shelf img{filter:brightness(0);opacity:.22}
-#loot .got,#shelf .got{filter:none;opacity:1}
+#loot img,.shelf img,.gems img,.haul img{filter:brightness(0);opacity:.22}
+#loot .got,.shelf .got,.gems .got,.haul .got{filter:none;opacity:1}
 #loot .lost{opacity:.08}
-.shelf{margin-top:16px;padding-top:12px;border-top:2px solid #15282b22;font-size:14px;font-weight:700}
-#shelf{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:4px}
-#shelf img{width:100%;max-width:46px;display:block}
+.haul{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.haul img{width:52px;height:52px}
+#card p{margin:10px 0 0}#card h3{font-size:18px;line-height:1.2;margin:0}
+#card.wide{width:min(100%,1040px)}
+.world{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:12px;margin-top:16px}
+.world section{border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.world .shut{filter:grayscale(.75);opacity:.6}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center}.shelf img{width:58px;height:58px}
+.gems{display:grid;gap:2px;font-size:14px}.gems span{display:flex;align-items:center;gap:7px}.gems img{width:24px;height:24px}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
+.lv button{min-height:44px;padding:0;border-radius:10px;background:var(--ink);box-shadow:none;font-size:16px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:16px}
+.shop>div{background:#fff;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:15px;line-height:1.3}
+.shop button{flex:none;padding:0 14px;font-size:15px;min-width:104px}
+.pips{display:flex;gap:5px;margin-top:8px}.pips i{width:22px;height:8px;border-radius:4px;background:#15282b2e}.pips .on{background:var(--teal)}
+button:disabled{background:#15282b2e;color:#15282bb0;box-shadow:none;cursor:default}
+.lv button:disabled{background:#15282b40;color:var(--ink)}
 #hint{position:fixed;left:28px;bottom:26px;width:190px;font-size:14px;pointer-events:none}
 #hint p{margin:5px 0}
 kbd{display:inline-block;font:700 13px/1 "Golos Text",system-ui,sans-serif;padding:5px 7px;border-radius:6px;background:var(--cream);color:var(--ink);box-shadow:0 2px 0 var(--ink)}
@@ -42,9 +55,9 @@ kbd{display:inline-block;font:700 13px/1 "Golos Text",system-ui,sans-serif;paddi
 #card>p{margin:10px 0 0}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;align-items:center;margin:18px 0 0}
 .keys span{white-space:nowrap}
-#caps{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:18px 0 0;padding:16px 0 0;border-top:2px solid #15282b22;font-size:14px;line-height:1.2}
-#caps div{display:flex;gap:9px;align-items:center}
-#caps b,#bonus b{flex:none;display:inline-grid;place-items:center;width:40px;height:21px;border-radius:11px;color:var(--ink);font-size:14px;box-shadow:inset 0 0 0 2px var(--ink)}
+.caps{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:18px 0 0;padding:16px 0 0;border-top:2px solid #15282b22;font-size:14px;line-height:1.2}
+.caps div{display:flex;gap:9px;align-items:center}
+.caps b,#bonus b{flex:none;display:inline-grid;place-items:center;width:40px;height:21px;border-radius:11px;color:var(--ink);font-size:14px;box-shadow:inset 0 0 0 2px var(--ink)}
 .row{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
 button{font:700 17px/1 "Golos Text",system-ui,sans-serif;min-height:50px;padding:0 24px;border:0;border-radius:14px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 #7c1408}
 button.alt{background:var(--teal);box-shadow:0 4px 0 #062e33}
@@ -56,14 +69,14 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .narrow .hud h1,.narrow #hint,.narrow .rec,.narrow #bonus{display:none}
 .narrow .num{font-size:24px}.narrow #lives{margin-top:4px}
 .narrow .hud{font-size:14px;line-height:1.2}
-.narrow #right{flex-direction:row;gap:18px;align-items:flex-start}
+.narrow .hud{flex-direction:row;gap:18px;align-items:flex-start}
 /* Полоса сокровищ под счётом */
 .narrow #treasure{position:fixed;left:16px;right:16px;top:62px;font-size:0}
 .narrow #loot{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:28px;justify-content:start;margin:0}
 .narrow #loot img{width:28px;height:28px}
 #panel{align-items:safe center}
-@media(max-height:760px){#card{padding:20px 26px}#caps,.keys{margin-top:12px;gap:6px 14px}#caps{padding-top:12px}.shelf{margin-top:10px;padding-top:8px}.row{margin-top:14px}}
-@media(max-height:640px){#card{padding:18px 24px}#caps,.keys{margin-top:12px}.row{margin-top:14px}}
+@media(max-height:760px){#card{padding:20px 26px}.caps,.keys{margin-top:12px;gap:6px 14px}.caps{padding-top:12px}.shelf{margin-top:10px;padding-top:8px}.row{margin-top:14px}}
+@media(max-height:640px){#card{padding:18px 24px}.caps,.keys{margin-top:12px}.row{margin-top:14px}}
 @media(prefers-reduced-motion:reduce){#say{transition:none}}
 </style>
 </head>
@@ -72,10 +85,11 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 <div class="hud" id="left">
   <h1>Арканоид</h1>
   <div>Счёт<div class="num" id="score">0</div></div>
+  <div>Караты<div class="num small" id="karat">0</div></div>
   <div class="rec">Рекорд<div class="num small" id="best">0</div></div>
 </div>
 <div class="hud" id="right">
-  <div>Уровень<div class="num" id="level">1</div></div>
+  <div><span id="where">Уровень</span><div class="num" id="level">1</div></div>
   <div>Жизни<div id="lives"></div></div>
   <div id="treasure">Сокровища<div id="loot"></div></div>
   <div id="bonus"></div>
@@ -89,15 +103,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 <div id="panel">
   <div id="card">
     <h2 id="ptitle">Арканоид</h2>
-    <p id="ptext">Загружаю модели…</p>
-    <div class="keys">
-      <span><kbd>←</kbd> <kbd>→</kbd></span><div>двигать ракетку (или A и D)</div>
-      <span><kbd>Пробел</kbd></span><div>запустить мяч, стрелять лазером</div>
-      <span><kbd>P</kbd> <kbd>M</kbd></span><div>пауза и звук</div>
-    </div>
-    <div id="caps"></div>
-    <div class="shelf"><span id="found"></span><div id="shelf"></div></div>
-    <div class="row"><button id="go">Играть</button><button id="again" class="alt" hidden>Начать заново</button></div>
+    <div id="pbody"><p>Загружаю модели…</p></div>
+    <div class="row" id="pbtns"></div>
   </div>
 </div>
 <script src="three.min.js"></script>

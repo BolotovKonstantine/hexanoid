@@ -1,3 +1,0 @@
-# Скипетр хозяина
-staff = cyl(0.09, 1.5, segs=20, axis=y, at=(0, -0.35, 0)) | add(sphere(0.16, segs=16, rings=10), at=[(0, -1.05, 0), (0, -0.2, 0)]) | add(cone(0.12, 0.36, 0.3, segs=24) | rot(-90, 0, 0) | move(0, 0.4, 0)) | smooth(35) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
-orb = revolve([(0, -0.4), (0.4, 0), (0.3, 0.2), (0, 0.32)], segs=8) | rot(-90, 0, 0) | move(0, 0.8, 0) | flat() | mat("gem", color=(0.86, 0.97, 1.0), metallic=0.1, roughness=0.04, emissive=(0.16, 0.24, 0.28))

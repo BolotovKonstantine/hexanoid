@@ -1,3 +1,0 @@
-# Перстень с рубином
-band = torus(0.52, 0.13, segs=36, rings=12) | move(0, -0.2, 0) | smooth(60) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
-jewel = revolve([(0, -0.3), (0.34, 0), (0.22, 0.2), (0, 0.2)], segs=6) | rot(-90, 0, 0) | move(0, 0.58, 0) | flat() | mat("gem", color=(0.95, 0.06, 0.16), metallic=0.1, roughness=0.04, emissive=(0.30, 0.0, 0.03))

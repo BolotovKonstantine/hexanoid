@@ -1,2 +1,0 @@
-# Монета
-coin = cyl(0.8, 0.2, segs=40) | cut(cyl(0.64, 0.2, segs=40, z0=0.05)) | add(cyl(0.34, 0.14, segs=5, z0=0)) | smooth(35) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)

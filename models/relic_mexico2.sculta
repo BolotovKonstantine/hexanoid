@@ -1,0 +1,5 @@
+# Сахарный череп
+skull = sphere(0.62, segs=26, rings=16) | scale(1, 0.95, 0.8) | move(0, 0.2, 0) | add(box(0.66, 0.5, 0.6, at=(0, -0.42, 0.08)) | bevel(vertical, 0.12, segs=3)) | smooth(35) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
+eyes = cyl(0.19, 0.2, segs=8, at=(-0.24, 0.12, 0.44)) | add(cyl(0.19, 0.2, segs=8, at=(0.24, 0.12, 0.44))) | smooth(35) | mat("teal", color=(0.08, 0.58, 0.60), metallic=0.05, roughness=0.25)
+marks = union([sphere(0.09, segs=10, rings=6) | move(x, y, z) for (x, y, z) in [(-0.24, 0.12, 0.54), (0.24, 0.12, 0.54), (0, 0.56, 0.44), (-0.16, 0.48, 0.45), (0.16, 0.48, 0.45)]]) | smooth(60) | mat("pink", color=(0.95, 0.42, 0.60), metallic=0.05, roughness=0.25)
+teeth = union([box(0.05, 0.24, 0.1, at=(-0.2 + 0.1*i, -0.5, 0.38)) for i in range(5)]) | add(cyl(0.07, 0.12, segs=3, at=(0, -0.1, 0.48))) | flat() | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.3)
