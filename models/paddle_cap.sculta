@@ -1,0 +1,6 @@
+# Правый наконечник ракетки, левый получается отражением. x=0 стык, x=1 край
+nose = revolve([(0, 0), (0.46, 0), (0.48, 0.18), (0.46, 0.42), (0.38, 0.68), (0.24, 0.88), (0.1, 0.98), (0, 1.0)], segs=36)
+  | rot(0, 90, 0) | scale(1, 1, 0.86) | move(0, 0, 0.3) | smooth(40)
+  | mat("lacquer", color=(0.93, 0.16, 0.10), metallic=0.05, roughness=0.14)
+collar = cyl(0.53, 0.2, segs=36, axis=x) | cut(cyl(0.4, 1, segs=36, axis=x)) | scale(1, 1, 0.86) | move(0.04, 0, 0.3) | smooth(35)
+  | mat("chrome", color=(0.85, 0.87, 0.9), metallic=1.0, roughness=0.15)

@@ -1,0 +1,14 @@
+# Корпус: поле 26 x 30, трубы по трём сторонам, угловые шары, муфты, ворота для гостей
+tray = box(31, 34.4, 1.2, at=(0, -0.2, -1.3)) | bevel(vertical, 1.6, segs=8) | bevel(top_rim, 0.25, segs=3) | cut(box(26.2, 33, 4, at=(0, -1.4, 0.8))) | smooth(30)
+  | mat("case", color=(0.93, 0.9, 0.82), metallic=0.0, roughness=0.35)
+_v = cyl(0.62, 30.4, segs=28, axis=y) | move(0, -0.2, 0.25)
+_top = cyl(0.62, 26.4, segs=28, axis=x) | move(0, 15.62, 0.25)
+pipes = union([_v | move(-13.62, 0, 0), _v | move(13.62, 0, 0), _top]) | smooth(35)
+  | mat("copper", color=(0.95, 0.52, 0.36), metallic=1.0, roughness=0.2)
+_ry = cyl(0.78, 0.7, segs=28, axis=y) | bevel(sharp, 0.08, segs=2)
+_rx = cyl(0.78, 0.7, segs=28, axis=x) | bevel(sharp, 0.08, segs=2)
+rings = [_ry | move(x, y, 0.25) for x in [-13.62, 13.62] for y in [-15, -7.5, 0, 7.5]] + [_rx | move(x, 15.62, 0.25) for x in [-9.5, -4.5, 4.5, 9.5]]
+knuckles = union(rings) | add(sphere(1.0, segs=32, rings=20), at=[(-13.62, 15.62, 0.25), (13.62, 15.62, 0.25)]) | smooth(35)
+  | mat("chrome", color=(0.85, 0.87, 0.9), metallic=1.0, roughness=0.15)
+gates = box(2.4, 0.9, 1.5, z0=-0.45) | bevel(vertical, 0.2, segs=3) | bevel(top_rim, 0.12, segs=2) | move(-7, 15.62, 0) | add(box(2.4, 0.9, 1.5, z0=-0.45) | bevel(vertical, 0.2, segs=3) | bevel(top_rim, 0.12, segs=2) | move(7, 15.62, 0)) | smooth(35)
+  | mat("lacquer", color=(0.93, 0.16, 0.10), metallic=0.05, roughness=0.14)

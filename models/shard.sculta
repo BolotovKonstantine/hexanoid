@@ -1,0 +1,2 @@
+shard = icosphere(0.2, subdiv=0) | scale(1.2, 0.8, 0.5) | flat()
+  | mat("enamel", color=(1, 1, 1), metallic=0.0, roughness=0.2)

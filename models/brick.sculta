@@ -1,0 +1,7 @@
+# Обычный блок: металлическое основание и эмалевая крышка с приподнятой площадкой
+base = box(1.94, 0.94, 0.26, z0=0) | bevel(vertical, 0.1, segs=3) | smooth(35)
+  | mat("chrome", color=(0.80, 0.82, 0.84), metallic=1.0, roughness=0.22)
+_lid = box(1.86, 0.86, 0.60, z0=0.2) | bevel(vertical, 0.13, segs=4) | bevel(top_rim, 0.12, segs=4)
+_pad = box(1.36, 0.42, 0.12, z0=0.76) | bevel(vertical, 0.12, segs=4) | bevel(top_rim, 0.05, segs=2)
+enamel = _lid | add(_pad) | smooth(40)
+  | mat("enamel", color=(1, 1, 1), metallic=0.0, roughness=0.18)

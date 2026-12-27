@@ -1,0 +1,2 @@
+ball = sphere(0.42, segs=32, rings=20) | smooth(80)
+  | mat("pearl", color=(1, 0.97, 0.9), metallic=0.15, roughness=0.12)
