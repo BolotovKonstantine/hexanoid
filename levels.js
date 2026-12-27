@@ -18,12 +18,12 @@ const BRICKS = {
 
 /* Страны. stones: три характерных камня, от частого к редкому
    (cut: модель огранки, glow: собственное свечение, k: караты за камень).
-   foes: летающие противники, модели foe_<страна>1 и 2; tile: форма плитки поля.
+   foes: летающие противники, модели foe_<страна>1 и 2.
    scale: лад, в котором звучат блоки, в полутонах.
    Карта уровня: левая половина с серединой (7 знаков, правая отражается) или все 13. */
 const COUNTRIES = [
-  { id: 'egypt', name: 'Египет', table: '#f2b13a', floor: '#1b5f8c', pipe: '#f0b040', scale: [0, 1, 4, 5, 7, 8, 11],
-    foes: ['Крылатый скарабей', 'Фараон'], tile: 'square',
+  { id: 'egypt', name: 'Египет', table: '#f2b13a', pipe: '#f0b040', scale: [0, 1, 4, 5, 7, 8, 11],
+    foes: ['Крылатый скарабей', 'Фараон'],
     stones: [
       { name: 'Бирюза', cut: 'cab', color: '#2ec4c0', glow: '#063836', k: 1 },
       { name: 'Сердолик', cut: 'oval', color: '#e2502a', glow: '#3c0c02', k: 2 },
@@ -34,8 +34,8 @@ const COUNTRIES = [
       { name: 'Ключ жизни', map: ['....YYY', '...YY..', '...YY..', '...YY.C', '....YYY', '.....YY', '.CCCCYY', '.CCCCYY', '.....YY', '.....YY', '.....YY', '...SSSS'] },
       { name: 'Священный жук', map: ['.....KK', '..K.KKB', '..K.BBB', '...KBCB', '.KKBBCB', '...BBBS', '.KKBCBS', '..KBCBS', '.K.BBBS', '.K..BBB', '.....YY'] },
     ] },
-  { id: 'india', name: 'Индия', table: '#f79256', floor: '#84204e', pipe: '#f2a65a', scale: [0, 2, 4, 6, 7, 9, 11],
-    foes: ['Кобра', 'Тигр'], tile: 'rhomb',
+  { id: 'india', name: 'Индия', table: '#f79256', pipe: '#f2a65a', scale: [0, 2, 4, 6, 7, 9, 11],
+    foes: ['Кобра', 'Тигр'],
     stones: [
       { name: 'Гранат', cut: 'hex', color: '#b3122f', glow: '#33020a', k: 1 },
       { name: 'Сапфир', cut: 'oval', color: '#2a55f0', glow: '#020d4c', k: 2 },
@@ -46,8 +46,8 @@ const COUNTRIES = [
       { name: 'Мраморный дворец', map: ['......Y', '......W', '.W...WW', '.W..WWW', '.W..WWW', '.W...WW', '.W.WWWW', '.W.WCWW', '.W.WCWC', '.W.WCWC', 'SSSSSSS'] },
       { name: 'Слон', map: ['....RRR', '...KRYR', 'KKKKKRK', 'KMKKKKK', 'KMKKWKK', 'KMKKKKK', 'KKKKKKK', '.KKKKKK', '...WWKK', '...W.KK', '...W.KK', '.....SK'] },
     ] },
-  { id: 'china', name: 'Китай', table: '#ee6a52', floor: '#0e5a4b', pipe: '#e9b64a', scale: [0, 2, 4, 7, 9],
-    foes: ['Воздушный змей', 'Дракон'], tile: 'round',
+  { id: 'china', name: 'Китай', table: '#ee6a52', pipe: '#e9b64a', scale: [0, 2, 4, 7, 9],
+    foes: ['Воздушный змей', 'Дракон'],
     stones: [
       { name: 'Нефрит', cut: 'cab', color: '#3f9b62', glow: '#052412', k: 1 },
       { name: 'Флюорит', cut: 'shard', color: '#9b6be6', glow: '#1c0740', k: 2 },
@@ -58,8 +58,8 @@ const COUNTRIES = [
       { name: 'Великая стена', map: ['.............', 'N.N.N........', 'NNNNN....N.N.', 'NNKNN....NNNN', 'NNNNNN..NNKNN', 'NNKNNNNNNNNNN', 'NNNNNNNNNNKNN', 'SNNNNNNNNNNNS', 'SGNNGGNNNGGNS', 'GGGGGGGGGGGGG', '.GGG.GGGG.GG.'] },
       { name: 'Дракон', map: ['..G.....G.YY.', '..GG...GG.YRY', '.GGGGGGGG..YY', '.GWKGGKWG....', '.GGGGGGGG.GG.', '..GRRRRG..GGG', '..GWGGWG...GG', '...GGGG...GGG', '..YGG..GGGGG.', '..YYGGGGGGG..', '...YYGGGGG...', 'X...........X'] },
     ] },
-  { id: 'japan', name: 'Япония', table: '#f6b7c6', floor: '#39427a', pipe: '#e2574c', scale: [0, 1, 5, 7, 8],
-    foes: ['Бумажный журавлик', 'Они'], tile: 'round',
+  { id: 'japan', name: 'Япония', table: '#f6b7c6', pipe: '#e2574c', scale: [0, 1, 5, 7, 8],
+    foes: ['Бумажный журавлик', 'Они'],
     stones: [
       { name: 'Коралл', cut: 'cab', color: '#f4604e', glow: '#3a0a06', k: 1 },
       { name: 'Жадеит', cut: 'step', color: '#a9e0bb', glow: '#11301c', k: 2 },
@@ -70,8 +70,8 @@ const COUNTRIES = [
       { name: 'Фудзи', map: ['.........RRR.', '.....WW..RRR.', '....WWWW.RRR.', '....WWWW.....', '...BWBWWB....', '...BBBBBB....', '..BBBBBBBB...', '..BBBBBBBB...', '.BBBBBBBBBB..', 'BBBBBBBBBBBB.', 'CWCCWCCWCCWCC', 'WCCWCCWCCWCCW'] },
       { name: 'Сакура', map: ['....MM.', '...MMMM', '...MWMM', '.MM.MMM', 'MMMMMM.', 'MWMMMYY', 'MMMMYYY', '.MM.MYY', '...MMMM', '..MMWMM', '..MMMM.', '...SS..'] },
     ] },
-  { id: 'russia', name: 'Россия', table: '#9ccbe8', floor: '#8c2230', pipe: '#e8b84a', scale: [0, 2, 3, 5, 7, 8, 10],
-    foes: ['Снегирь', 'Змей Горыныч'], tile: 'square',
+  { id: 'russia', name: 'Россия', table: '#9ccbe8', pipe: '#e8b84a', scale: [0, 2, 3, 5, 7, 8, 10],
+    foes: ['Снегирь', 'Змей Горыныч'],
     stones: [
       { name: 'Малахит', cut: 'band', color: '#0f9a5e', glow: '#022a16', k: 1 },
       { name: 'Чароит', cut: 'cab', color: '#8b3fc4', glow: '#1c043a', k: 2 },
@@ -82,8 +82,8 @@ const COUNTRIES = [
       { name: 'Матрёшка', map: ['....RRR', '...RRYR', '...RWWW', '...RWBW', '...RWWW', '...RRWR', '..RRYYR', '..RYRRY', '..RYRRY', '..RRYYR', '...RRRR', '...SSSS'] },
       { name: 'Снежинка', map: ['C..C..C', '.C.CC.C', '..CC.CC', 'CCCC..C', '...CC.C', '.C..CCS', 'CCCCCSS', '.C..CCS', '...CC.C', 'CCCC..C', '..CC.CC', '.C.CC.C', 'C..C..C'] },
     ] },
-  { id: 'norway', name: 'Норвегия', table: '#8fc0b8', floor: '#273c56', pipe: '#b9c4cc', scale: [0, 2, 3, 5, 7, 9, 10],
-    foes: ['Ворон', 'Тролль'], tile: 'hex',
+  { id: 'norway', name: 'Норвегия', table: '#8fc0b8', pipe: '#b9c4cc', scale: [0, 2, 3, 5, 7, 9, 10],
+    foes: ['Ворон', 'Тролль'],
     stones: [
       { name: 'Ларвикит', cut: 'cab', color: '#4a6a8e', glow: '#04142c', k: 1, iri: 1 },
       { name: 'Тулит', cut: 'hex', color: '#e0688c', glow: '#360a18', k: 2 },
@@ -94,8 +94,8 @@ const COUNTRIES = [
       { name: 'Шлем', map: ['W......', 'WW..SSS', '.WWSSSS', '.WWSSSS', '..WSSYS', '...KKYK', '...KCKY', '...KKKY', '...OO.Y', '...OOOO', '....OOO', '.....OO'] },
       { name: 'Северное сияние', map: ['G...G...G....', 'GG.GGG.GGG..G', 'CGGGCGGGCGGGG', 'CCGCCCGCCCGGC', 'BCCCBCCCBCCCC', '.BCB.BCB.BCB.', '..B...B...B..', '.............', '..W.....W....', '.WWW...WWW..W', 'WWKWW.WWKWWWW', 'KKKKKKKKKKKKK'] },
     ] },
-  { id: 'mexico', name: 'Мексика', table: '#f7a23c', floor: '#0c7a74', pipe: '#e8604a', scale: [0, 2, 4, 5, 7, 9, 11],
-    foes: ['Колибри', 'Пернатый змей'], tile: 'square',
+  { id: 'mexico', name: 'Мексика', table: '#f7a23c', pipe: '#e8604a', scale: [0, 2, 4, 5, 7, 9, 11],
+    foes: ['Колибри', 'Пернатый змей'],
     stones: [
       { name: 'Обсидиан', cut: 'shard', color: '#23232e', glow: '#08080e', k: 1 },
       { name: 'Янтарь', cut: 'cab', color: '#ffae1a', glow: '#4a2202', k: 2 },
@@ -106,8 +106,8 @@ const COUNTRIES = [
       { name: 'Кактус', map: ['.....GG', '.....GG', 'GG...GG', 'GG...GW', 'GG...GG', 'GGG..GG', '.GGGGGW', '..GGGGG', '.....GG', '.....GW', '.....GG', 'NNNNNNN'] },
       { name: 'День мёртвых', map: ['...WWWW', '..WWWMW', '.WWWMYM', '.WWWWMW', '.WKKKWW', '.WKCKWW', '.WKKKWK', '.WWWWKK', '..WWWWW', '...WKWK', '...WKWK', 'X..WWWW'] },
     ] },
-  { id: 'brazil', name: 'Бразилия', table: '#8ccb5e', floor: '#174f94', pipe: '#f2c93c', scale: [0, 2, 4, 5, 7, 9, 10],
-    foes: ['Ара', 'Паук-птицеед'], tile: 'hex',
+  { id: 'brazil', name: 'Бразилия', table: '#8ccb5e', pipe: '#f2c93c', scale: [0, 2, 4, 5, 7, 9, 10],
+    foes: ['Ара', 'Паук-птицеед'],
     stones: [
       { name: 'Аметист', cut: 'hex', color: '#8a3fe0', glow: '#1a0344', k: 1 },
       { name: 'Топаз империал', cut: 'step', color: '#ff9e3a', glow: '#4c1c04', k: 2 },
@@ -118,8 +118,8 @@ const COUNTRIES = [
       { name: 'Тукан', map: ['....KKKK.....', '...KKKKKK....', 'OOOKWWKKKK...', 'OOYYWBKKKK...', 'OOYYWWKKKK...', '.OOYYWWKKKK..', '.....WWWKKK..', '.....WWWKKKK.', '......WWKKKK.', '.......RKKKK.', 'NNNNNNNNNNNNN', '........KK...', '.........KK..'] },
       { name: 'Карнавал', map: ['G..Y..M', 'GG.YY.M', '.GG.YMM', '..GGYMM', 'BBBBBBB', 'BMMMBBB', 'BM..MBB', 'BM..MBY', 'BMMMBBY', '.BBBBYY', '..BBB.Y', 'X......'] },
     ] },
-  { id: 'tanzania', name: 'Танзания', table: '#e6b06c', floor: '#64301f', pipe: '#d9702e', scale: [0, 3, 5, 7, 10],
-    foes: ['Птица-носорог', 'Лев'], tile: 'rhomb',
+  { id: 'tanzania', name: 'Танзания', table: '#e6b06c', pipe: '#d9702e', scale: [0, 3, 5, 7, 10],
+    foes: ['Птица-носорог', 'Лев'],
     stones: [
       { name: 'Рубин', cut: 'hex', color: '#ee1640', glow: '#4a020c', k: 1 },
       { name: 'Цаворит', cut: 'round', color: '#18b850', glow: '#023c14', k: 2 },
@@ -130,8 +130,8 @@ const COUNTRIES = [
       { name: 'Жираф', map: ['..Y.Y........', '..YYYY.......', '.YYKYY.......', 'YYYYYN.......', '...YNY.......', '...YYN.......', '...NYY.......', '...YYNYNYY...', '...YNYYYNYY..', '...YYYNYYYNY.', '...YNYYYNYY.Y', '...Y.Y..Y.Y..', '...N.N..N.N..', 'GGGGGGGGGGGGG'] },
       { name: 'Маска', map: ['...RRRR', '..RNNNR', '.RNNWNN', '.RNWNNN', '.NKKKNN', '.NKWKNW', '.NKKKNW', '.NNNNNW', '.NWNNKK', '..NWKRR', '..NNNKK', '...SSNN', '.....SS'] },
     ] },
-  { id: 'australia', name: 'Австралия', table: '#ef8f56', floor: '#0d5f80', pipe: '#c9d3da', scale: [0, 2, 3, 7, 9],
-    foes: ['Какаду', 'Крокодил'], tile: 'round',
+  { id: 'australia', name: 'Австралия', table: '#ef8f56', pipe: '#c9d3da', scale: [0, 2, 3, 7, 9],
+    foes: ['Какаду', 'Крокодил'],
     stones: [
       { name: 'Хризопраз', cut: 'cab', color: '#5fd890', glow: '#0a3c1c', k: 1 },
       { name: 'Розовый бриллиант', cut: 'round', color: '#ff9cc4', glow: '#4a1428', k: 2 },

@@ -70,7 +70,7 @@ const lamp = new THREE.PointLight('#fff0c8', 0, 9, 1.6);
 scene.add(lamp);
 
 /* ---------- Модели Sculta (GLB) ---------- */
-const GLOSS = { enamel: 1, lacquer: 1, lacquer2: 1, pearl: 1, shell: 0.9, case: 0.55, tile: 0.35, chrome: 1.25, gem: 1.7, treasure: 1.35, silver: 1.3, steel: 1.15, copper: 1.2, gold: 1.35 };
+const GLOSS = { enamel: 1, lacquer: 1, lacquer2: 1, pearl: 1, shell: 0.9, case: 0.55, chrome: 1.25, gem: 1.7, treasure: 1.35, silver: 1.3, steel: 1.15, copper: 1.2, gold: 1.35 };
 const kit = {};
 function readGLB(b64) {
   const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), dv = new DataView(bytes.buffer);
@@ -162,45 +162,57 @@ function visit(ci) {
   document.documentElement.style.setProperty('--table', c.table);
 }
 const M = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), S1 = new THREE.Vector3(1, 1, 1), COL = new THREE.Color();
-// Раскладки плиток: шаг по x и y, сдвиг через столбец или через ряд
-const GRIDS = { square: [0.8, 0.8, 0, 0], rhomb: [1.14, 0.57, 0, 0.57], round: [0.86, 0.72, 0, 0.43], hex: [0.75, 0.866, 0.433, 0] };
-const FLOOR_MAX = 1700;
-const floor = new THREE.InstancedMesh(kit.tile_hex[0].g, kit.tile_hex[0].mat, FLOOR_MAX);
-floor.receiveShadow = true; floor.frustumCulled = false; scene.add(floor);
-let tiles = [];
-// Выкладывает мозаику страны. Время суток зависит от номера уровня: день, закат, ночь
-const HOURS = [['#ffffff', 1], ['#ffc9a0', 0.92], ['#8f9ce0', 0.86]].map(([c, k]) => new THREE.Color(c).multiplyScalar(k));
-function pave(ci, hour) {
-  const c = COUNTRIES[ci], [dx, dy, sy, sx] = GRIDS[c.tile], mural = paintMural(c.id), base = new THREE.Color(c.floor);
-  floor.geometry = kit['tile_' + c.tile][0].g; tiles = [];
-  for (let i = -20; i <= 20; i++) for (let j = -32; j <= 34; j++) {
-    const x = i * dx + (j & 1 ? sx : 0), y = j * dy + (i & 1 ? sy : 0);
-    if (Math.abs(x) > 13.2 || y < -16.8 || y > TOP + 0.6 || tiles.length >= FLOOR_MAX) continue;
-    // Приглушаем рисунок, чтобы мяч и камни читались поверх него
-    const color = mural(x, y, new THREE.Color()).lerp(base, 0.34).multiply(HOURS[hour]).multiplyScalar(0.62 * rnd(0.88, 1.1));
-    tiles.push({ x, y, color, now: tiles.length < was.length ? was[tiles.length] : color.clone() });
-  }
-  was = tiles.map(t => t.now); floor.count = tiles.length;
+// Поле: фотография места под стеклом. По снимку от ударов расходятся волны, кадры уровней плавно сменяют друг друга
+const WAVES = 7, FW = 27, FH = 33, FY = -0.7, blank = new THREE.DataTexture(new Uint8Array([30, 34, 40, 255]), 1, 1);
+blank.colorSpace = THREE.SRGBColorSpace; blank.needsUpdate = true;
+const shot = { shotNow: { value: blank }, shotWas: { value: blank }, shotMix: { value: 1 }, waves: { value: Array.from({ length: WAVES }, () => new THREE.Vector4(0, 0, 9, 0)) } };
+const floorMat = new THREE.MeshLambertMaterial();
+floorMat.defines = { USE_UV: '' };
+floorMat.onBeforeCompile = s => {
+  Object.assign(s.uniforms, shot);
+  s.fragmentShader = `uniform sampler2D shotNow, shotWas; uniform float shotMix; uniform vec4 waves[${WAVES}];
+` + s.fragmentShader.replace('#include <map_fragment>', `
+    const vec2 size = vec2(${FW}.0, ${FH}.0);
+    vec2 at = (vUv - 0.5) * size, bend = vec2(0.0); float glow = 0.0;
+    for (int i = 0; i < ${WAVES}; i++) {
+      vec2 to = at - waves[i].xy; float r = length(to), d = r - waves[i].z * 15.0;
+      float h = waves[i].w * exp(-waves[i].z * 2.6 - d * d * 0.35);
+      bend += to / max(r, 0.4) * d * h * 0.6; glow += h * (0.85 - d * 0.6);
+    }
+    vec2 uvw = clamp(vUv + bend / size, 0.0, 1.0);
+    vec3 pic = mix(texture2D(shotWas, uvw).rgb, texture2D(shotNow, uvw).rgb, shotMix);
+    // Мелкое зерно скрывает увеличение снимка, края чуть темнее
+    pic *= 1.0 + (fract(sin(dot(floor(vUv * size * 40.0), vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.09;
+    vec2 edge = abs(vUv - 0.5) * 2.0;
+    pic *= 1.0 - 0.32 * smoothstep(0.55, 1.05, max(edge.x, edge.y));
+    diffuseColor.rgb = pic * 1.22 * max(0.0, 1.0 + glow);`);
+};
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(FW, FH), floorMat);
+floor.position.set(0, FY, -0.66); floor.receiveShadow = true; scene.add(floor);
+const loader = new THREE.TextureLoader(), prints = {};
+let shown = -1;
+const develop = i => prints[i] ??= new Promise((ok, no) => loader.load(PHOTOS[i].src, t => {
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); renderer.initTexture(t); ok(t);
+}, undefined, no));
+function lay(i) {
+  if (i === shown) return;
+  shown = i;
+  develop(i).then(t => {
+    if (shown !== i) return; // пока снимок загружался, выбрали другой уровень
+    shot.shotWas.value = shot.shotNow.value; shot.shotNow.value = t; shot.shotMix.value = 0;
+    // В памяти держим только соседние снимки
+    for (const k in prints) if (Math.abs(k - i) > 1) { const old = prints[k]; delete prints[k]; old.then(o => o !== shot.shotWas.value && o.dispose()); }
+    if (PHOTOS[i + 1]) develop(i + 1);
+  }).catch(() => { delete prints[i]; if (shown === i) shown = -1; });
 }
-let was = [];
 const waves = [];
-const wave = (x, y, a = 1) => { if (!CALM) { waves.push({ x, y, a, t: 0 }); if (waves.length > 7) waves.shift(); } };
+const wave = (x, y, a = 1) => { if (!CALM) { waves.push({ x, y, a, t: 0 }); if (waves.length > WAVES) waves.shift(); } };
 function drawFloor(dt) {
-  const ease = 1 - Math.exp(-dt * 3);
-  table.material.color.lerp(tableGoal, ease);
+  table.material.color.lerp(tableGoal, 1 - Math.exp(-dt * 3));
+  shot.shotMix.value = Math.min(1, shot.shotMix.value + dt * 1.4);
   for (const w of waves) w.t += dt;
   while (waves[0] && waves[0].t > 1.6) waves.shift();
-  tiles.forEach((t, i) => {
-    let h = 0;
-    for (const w of waves) {
-      const d = Math.hypot(t.x - w.x, t.y - w.y) - w.t * 15;
-      if (d > -4 && d < 4) h += w.a * Math.exp(-w.t * 2.6 - d * d * 0.35);
-    }
-    M.makeTranslation(t.x, t.y, -0.72 + h * 0.34);
-    floor.setMatrixAt(i, M);
-    floor.setColorAt(i, COL.copy(t.now.lerp(t.color, ease)).multiplyScalar(1 + h * 1.3));
-  });
-  floor.instanceMatrix.needsUpdate = floor.instanceColor.needsUpdate = true;
+  shot.waves.value.forEach((v, i) => { const w = waves[i]; if (w) v.set(w.x, w.y - FY, w.t, w.a); else v.set(0, 0, 9, 0); });
 }
 
 /* ---------- Осколки, след, выстрелы ---------- */
@@ -278,7 +290,7 @@ function setPower(p) {
 function loadLevel(i, saved, treasure) {
   drop3(bricks); clearField();
   G.level = i; G.dry = 0; G.foe = 12; G.won = 0; G.net = up('net');
-  visit(LEVELS[i].country); pave(country, LEVELS[i].n);
+  visit(LEVELS[i].country); lay(i);
   grid = LEVELS[i].map.map(() => Array(COLS).fill(null));
   LEVELS[i].map.forEach((row, r) => [...row].forEach((ch, c) => {
     const def = BRICKS[ch], hp = saved ? saved[r * COLS + c] : ch === 'S' ? (i < 12 ? 2 : 3) : 1;
@@ -641,6 +653,8 @@ $('card').addEventListener('click', e => {
 function hidePanel() { $('panel').hidden = true; document.activeElement?.blur?.(); window.focus(); }
 const HELP = `<div class="keys"><span><kbd>←</kbd> <kbd>→</kbd></span><div>двигать ракетку (или A и D)</div><span><kbd>Пробел</kbd></span><div>запустить мяч, стрелять лазером</div><span><kbd>P</kbd> <kbd>M</kbd></span><div>пауза и звук</div></div>
   <div class="caps">${Object.entries(CAPS).map(([k, c]) => `<div><b style="background:${c.color}">${k}</b>${c.name}</div>`).join('')}</div>`;
+const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
+const credit = p => `<p class="shot">На поле: ${p.place}. Фото: <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.author)}</a>, <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a>, обработано.</p>`;
 const links = back => [['Карта мира', () => world(back), 1], ['Мастерская', () => shop(back), 1]];
 function title() {
   const i = nextLevel();
@@ -687,7 +701,7 @@ function pause() {
   before = G.state; G.state = 'pause'; release(); paused();
 }
 function paused() {
-  show(paused, 'Пауза', `<p>${COUNTRIES[country].name}, «${LEVELS[G.level].name}». Счёт ${nf.format(G.score)}.</p>` + HELP, [['Продолжить', resume], ...links(paused)]);
+  show(paused, 'Пауза', `<p>${COUNTRIES[country].name}, «${LEVELS[G.level].name}». Счёт ${nf.format(G.score)}.</p>` + HELP + credit(PHOTOS[G.level]), [['Продолжить', resume], ...links(paused)]);
 }
 function resume() {
   G.state = before; hidePanel();
