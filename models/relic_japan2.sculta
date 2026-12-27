@@ -1,0 +1,2 @@
+# Магатама
+magatama = arc_tube(center=(0, 0, 0), rx=0.42, rz=0.42, start=-60, end=150, r=0.2) | rot(-90, 0, 0) | add(sphere(0.4, segs=22, rings=14) | move(-0.3, 0.28, 0)) | cut(cyl(0.12, 2, segs=16, at=(-0.34, 0.32, 0))) | smooth(60) | mat("jade", color=(0.45, 0.80, 0.58), metallic=0.05, roughness=0.15)

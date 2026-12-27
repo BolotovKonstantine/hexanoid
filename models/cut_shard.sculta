@@ -1,0 +1,3 @@
+# Необработанный кристалл
+_c = [(0.30*cos(pi*i/3), 0.24*sin(pi*i/3)) for i in range(6)]
+stone = loft([(-0.55, [(x*0.55, y*0.55) for (x, y) in _c]), (-0.3, _c), (0.22, _c), (0.58, [(x*0.15, y*0.15) for (x, y) in _c])]) | rot(0, 90, 0) | rot(0, 0, 25) | flat() | mat("stone", color=(1, 1, 1), metallic=0.1, roughness=0.05)

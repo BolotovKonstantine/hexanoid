@@ -1,0 +1,2 @@
+# Анх
+ankh = torus(0.33, 0.11, segs=28, rings=10) | scale(0.85, 1.2, 1) | move(0, 0.5, 0) | add(box(0.2, 1.05, 0.2, at=(0, -0.42, 0))) | add(box(1.1, 0.2, 0.2, at=(0, 0.02, 0))) | smooth(35) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)

@@ -1,0 +1,2 @@
+# Огранка: ступенчатый прямоугольник
+stone = box(1.0, 0.76, 0.5) | bevel(vertical, 0.18, segs=1) | bevel(top_rim, 0.14, segs=1) | flat() | mat("stone", color=(1, 1, 1), metallic=0.1, roughness=0.05)

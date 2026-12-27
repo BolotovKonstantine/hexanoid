@@ -1,0 +1,4 @@
+# Картуш
+frame = pipe(0.5, 0.38, 0.22) | scale(1, 1.75, 1) | add(box(0.9, 0.12, 0.22, at=(0, -0.92, 0))) | smooth(35) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+plate = cyl(0.42, 0.1, segs=32) | scale(1, 1.75, 1) | smooth(35) | mat("blue", color=(0.12, 0.30, 0.80), metallic=0.05, roughness=0.2)
+glyphs = box(0.4, 0.09, 0.2, at=(0, 0.42, 0)) | add(cyl(0.14, 0.2, segs=16, at=(0, 0.12, 0))) | add(box(0.1, 0.34, 0.2, at=(-0.13, -0.3, 0))) | add(box(0.1, 0.34, 0.2, at=(0.13, -0.3, 0))) | flat() | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)

@@ -1,0 +1,9 @@
+# Дракон
+head = sphere(1.0, segs=24, rings=16) | scale(1.05, 1.0, 0.65) | move(0, 0.3, 0) | add(sphere(0.8, segs=20, rings=12) | scale(0.95, 1.15, 0.6) | move(0, -0.75, 0)) | smooth(50) | mat("leaf", color=(0.16, 0.60, 0.26), metallic=0, roughness=0.35)
+mane = union([cone(0.36, 0.02, 1.1, segs=8) | rot(-90, 0, 0) | move(0, 1.5, -0.2) | rot(0, 0, a) for a in [-100, -75, -50, -25, 0, 25, 50, 75, 100]]) | flat() | mat("red", color=(0.88, 0.13, 0.10), metallic=0.05, roughness=0.2)
+horns = tube([(-0.5, 0.9, 0.4), (-0.8, 1.5, 0.6), (-0.7, 2.0, 0.8)], r=0.13) | add(tube([(0.5, 0.9, 0.4), (0.8, 1.5, 0.6), (0.7, 2.0, 0.8)], r=0.13)) | smooth(50) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+nose = sphere(0.24, segs=14, rings=8) | move(-0.3, -1.3, 0.42) | add(sphere(0.24, segs=14, rings=8) | move(0.3, -1.3, 0.42)) | smooth(60) | mat("yellow", color=(1.0, 0.80, 0.16), metallic=0, roughness=0.25)
+whiskers = tube([(-0.5, -1.2, 0.35), (-1.2, -1.1, 0.5), (-1.7, -1.6, 0.4)], r=0.06) | add(tube([(0.5, -1.2, 0.35), (1.2, -1.1, 0.5), (1.7, -1.6, 0.4)], r=0.06)) | smooth(50) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+brow = sphere(0.36, segs=14, rings=8) | scale(1.2, 0.6, 0.7) | move(-0.45, 0.62, 0.55) | add(sphere(0.36, segs=14, rings=8) | scale(1.2, 0.6, 0.7) | move(0.45, 0.62, 0.55)) | smooth(60) | mat("red", color=(0.88, 0.13, 0.10), metallic=0.05, roughness=0.2)
+eyes = sphere(0.24, segs=14, rings=8) | move(-0.45, 0.28, 0.62) | add(sphere(0.24, segs=14, rings=8) | move(0.45, 0.28, 0.62)) | smooth(60) | mat("eye", color=(1.0, 0.86, 0.2), metallic=0, roughness=0.1, emissive=(0.7, 0.45, 0.02))
+pupils = sphere(0.120, segs=10, rings=6) | move(-0.45, 0.28, 0.793) | add(sphere(0.120, segs=10, rings=6) | move(0.45, 0.28, 0.793)) | smooth(60) | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.25)

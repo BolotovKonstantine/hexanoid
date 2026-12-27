@@ -1,0 +1,2 @@
+# Жемчужина
+stone = sphere(0.42, segs=24, rings=16) | smooth(80) | mat("stone", color=(1, 1, 1), metallic=0.1, roughness=0.05)

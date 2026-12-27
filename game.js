@@ -16,8 +16,24 @@ const CAPS = {
   P: { color: '#f3eadb', name: 'Ещё одна жизнь', w: 5 },
 };
 
+const RELIC_K = 10, RELIC_AGAIN = 3, SET_K = 30; // караты за реликвию, за повторную и за полную коллекцию страны
+const RELICS = COUNTRIES.flatMap(c => c.relics.map((name, n) => ({ id: c.id + (n + 1), name })));
+
+/* ---------- Прогресс, хранится в браузере ---------- */
+const hero = { k: 0, stones: {}, relics: [], sets: [], up: {}, done: [] };
+try { Object.assign(hero, JSON.parse(localStorage.getItem('arkanoid.hero') || '{}')); } catch {}
+const keep = () => { try { localStorage.setItem('arkanoid.hero', JSON.stringify(hero)); } catch {} };
+const up = id => hero.up[id] || 0;
+const OPEN_ALL = location.hash === '#all'; // для проверки: открыть все страны
+const isDone = i => hero.done.includes(i);
+// Уровни страны открываются по очереди, новая страна после первого пройденного уровня предыдущей
+const isOpen = i => OPEN_ALL || i === 0 || (i % 3 ? isDone(i - 1) : [1, 2, 3].some(d => isDone(i - d)));
+const nextLevel = () => { const i = LEVELS.findIndex((_, i) => isOpen(i) && !isDone(i)); return i < 0 ? 0 : i; };
+const karat = n => `${nf.format(n)} ${n % 10 === 1 && n % 100 !== 11 ? 'карат' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'карата' : 'карат'}`;
+const nf = new Intl.NumberFormat('ru-RU');
+
 /* ---------- Сцена ---------- */
-const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
 let ratio = Math.min(devicePixelRatio || 1, 2);
 renderer.setPixelRatio(ratio);
 renderer.shadowMap.enabled = true;
@@ -54,7 +70,7 @@ const lamp = new THREE.PointLight('#fff0c8', 0, 9, 1.6);
 scene.add(lamp);
 
 /* ---------- Модели Sculta (GLB) ---------- */
-const GLOSS = { enamel: 1, lacquer: 1, lacquer2: 1, pearl: 1, shell: 0.9, case: 0.55, tile: 0.35, chrome: 1.25, steel: 1.15, copper: 1.2, gold: 1.35 };
+const GLOSS = { enamel: 1, lacquer: 1, lacquer2: 1, pearl: 1, shell: 0.9, case: 0.55, chrome: 1.25, gem: 1.7, treasure: 1.35, silver: 1.3, steel: 1.15, copper: 1.2, gold: 1.35 };
 const kit = {};
 function readGLB(b64) {
   const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), dv = new DataView(bytes.buffer);
@@ -92,45 +108,111 @@ function make(name, color) {
   const o = new THREE.Group();
   for (const p of kit[name]) {
     const m = new THREE.Mesh(p.g, color && p.kind === 'enamel' ? tinted(p, color) : p.mat);
-    m.castShadow = m.receiveShadow = true;
+    m.castShadow = m.receiveShadow = true; m.name = p.name;
     o.add(m);
   }
   return o;
 }
 
+// Камни: одна модель на огранку, материал свой у каждого камня
+const stoneMat = COUNTRIES.map(c => c.stones.map(d => new THREE.MeshPhysicalMaterial({
+  color: d.color, emissive: d.glow, metalness: 0.08, roughness: ['cab', 'pearl', 'band'].includes(d.cut) ? 0.16 : 0.04, envMapIntensity: 1.6,
+  ...(d.iri && { iridescence: 1, iridescenceIOR: 1.7, iridescenceThicknessRange: [180, 420] }) })));
+function makeStone(ci, n) {
+  const m = new THREE.Mesh(kit['cut_' + COUNTRIES[ci].stones[n].cut][0].g, stoneMat[ci][n]);
+  m.castShadow = true; return m;
+}
+// Картинки для интерфейса снимаем с тех же моделей
+const icons = {};
+{
+  const s = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1.08, 1.08, 1.08, -1.08, 0.1, 20), key = new THREE.DirectionalLight('#fff', 2.4);
+  s.environment = scene.environment; key.position.set(-3, 4, 6); s.add(key, new THREE.HemisphereLight('#fff', '#c98a3a', 0.9));
+  cam.position.z = 8;
+  renderer.setPixelRatio(1); renderer.setSize(96, 96, false); renderer.setClearColor(0, 0);
+  const snap = (id, o) => { o.rotation.x = -0.25; s.add(o); renderer.render(s, cam); icons[id] = renderer.domElement.toDataURL(); s.remove(o); };
+  COUNTRIES.forEach((c, ci) => c.stones.forEach((_, n) => { const o = new THREE.Group(), m = makeStone(ci, n); m.scale.setScalar(1.7); o.add(m); snap(c.id + 's' + n, o); }));
+  for (const q of RELICS) snap(q.id, make('relic_' + q.id));
+  renderer.setPixelRatio(ratio);
+}
+
 /* ---------- Стол, корпус, плитка ---------- */
 const table = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#f0a01c', roughness: 0.75, envMapIntensity: 0.25 }));
 table.position.z = -1.95; table.receiveShadow = true; scene.add(table);
-scene.add(make('frame'));
+const frame3 = make('frame'), pipeMat = frame3.children.find(m => m.material.metalness === 1 && m.material.roughness > 0.19).material;
+scene.add(frame3);
+const net = make('net'); net.position.set(0, -15.9, 0); scene.add(net);
 // Запасные детали рядом с корпусом
-for (const [n, c, x, y, r] of [['brick', '#e8402c', -20.4, -8.6, 0.5], ['brick', '#5cc8ee', -22.8, -6.2, -0.35], ['gold', 0, 19.4, -15.4, -0.4], ['brick', '#f0709f', 22, -12.8, 0.9], ['ball', 0, 20.6, -10.6, 0], ['steel', 0, 18.4, -11.6, 0.3]]) {
+for (const [n, c, x, y, r] of [['gold', 0, 19.4, -15.4, -0.4], ['brick', '#f0709f', 22, -12.8, 0.9], ['ball', 0, 20.6, -10.6, 0], ['steel', 0, 18.4, -11.6, 0.3]]) {
   const o = make(n, c); o.position.set(x, y, n === 'ball' ? -1.5 : -1.95); o.rotation.z = r; o.scale.setScalar(1.15); scene.add(o);
 }
-const tiles = [], M = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), S1 = new THREE.Vector3(1, 1, 1), COL = new THREE.Color();
-for (let c = -9; c <= 9; c++) for (let r = -10; r <= 9; r++) {
-  const x = c * 1.5, y = (r + (c & 1) / 2) * Math.sqrt(3) + 0.2;
-  if (y < TOP + 1 && y > -17 && Math.abs(x) < 14) tiles.push({ x, y, k: rnd(0.86, 1.12), z: 0 });
+// Символ страны и её камни на столе; цвета стола, плитки и труб
+const decor = new THREE.Group(); scene.add(decor);
+let country = -1;
+const tableGoal = new THREE.Color();
+function visit(ci) {
+  if (ci === country) return;
+  const c = COUNTRIES[ci], first = country < 0; country = ci;
+  decor.clear();
+  const l = make('land_' + c.id); l.position.set(-21.6, -7.6, -0.4); l.rotation.x = -1.0; l.scale.setScalar(0.94); decor.add(l);
+  [[19.2, -3.4, 0.3], [22.2, -4.6, -0.4], [20.4, -6.6, 0.9]].forEach(([x, y, a], n) => {
+    const m = makeStone(ci, n); m.scale.setScalar(2.1); m.position.set(x, y, -1.3); m.rotation.z = a; decor.add(m);
+  });
+  tableGoal.set(c.table); pipeMat.color.set(c.pipe);
+  if (first) { table.material.color.copy(tableGoal); }
+  document.documentElement.style.setProperty('--table', c.table);
 }
-const floor = new THREE.InstancedMesh(kit.hex[0].g, kit.hex[0].mat, tiles.length);
-floor.receiveShadow = true; floor.frustumCulled = false; scene.add(floor);
-const floorColor = new THREE.Color(LEVELS[0].floor), floorGoal = floorColor.clone();
+const M = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), S1 = new THREE.Vector3(1, 1, 1), COL = new THREE.Color();
+// Поле: фотография места под стеклом. По снимку от ударов расходятся волны, кадры уровней плавно сменяют друг друга
+const WAVES = 7, FW = 27, FH = 33, FY = -0.7, blank = new THREE.DataTexture(new Uint8Array([30, 34, 40, 255]), 1, 1);
+blank.colorSpace = THREE.SRGBColorSpace; blank.needsUpdate = true;
+const shot = { shotNow: { value: blank }, shotWas: { value: blank }, shotMix: { value: 1 }, waves: { value: Array.from({ length: WAVES }, () => new THREE.Vector4(0, 0, 9, 0)) } };
+const floorMat = new THREE.MeshLambertMaterial();
+floorMat.defines = { USE_UV: '' };
+floorMat.onBeforeCompile = s => {
+  Object.assign(s.uniforms, shot);
+  s.fragmentShader = `uniform sampler2D shotNow, shotWas; uniform float shotMix; uniform vec4 waves[${WAVES}];
+` + s.fragmentShader.replace('#include <map_fragment>', `
+    const vec2 size = vec2(${FW}.0, ${FH}.0);
+    vec2 at = (vUv - 0.5) * size, bend = vec2(0.0); float glow = 0.0;
+    for (int i = 0; i < ${WAVES}; i++) {
+      vec2 to = at - waves[i].xy; float r = length(to), d = r - waves[i].z * 15.0;
+      float h = waves[i].w * exp(-waves[i].z * 2.6 - d * d * 0.35);
+      bend += to / max(r, 0.4) * d * h * 0.6; glow += h * (0.85 - d * 0.6);
+    }
+    vec2 uvw = clamp(vUv + bend / size, 0.0, 1.0);
+    vec3 pic = mix(texture2D(shotWas, uvw).rgb, texture2D(shotNow, uvw).rgb, shotMix);
+    // Мелкое зерно скрывает увеличение снимка, края чуть темнее
+    pic *= 1.0 + (fract(sin(dot(floor(vUv * size * 40.0), vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.09;
+    vec2 edge = abs(vUv - 0.5) * 2.0;
+    pic *= 1.0 - 0.32 * smoothstep(0.55, 1.05, max(edge.x, edge.y));
+    diffuseColor.rgb = pic * 1.22 * max(0.0, 1.0 + glow);`);
+};
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(FW, FH), floorMat);
+floor.position.set(0, FY, -0.66); floor.receiveShadow = true; scene.add(floor);
+const loader = new THREE.TextureLoader(), prints = {};
+let shown = -1;
+const develop = i => prints[i] ??= new Promise((ok, no) => loader.load(PHOTOS[i].src, t => {
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); renderer.initTexture(t); ok(t);
+}, undefined, no));
+function lay(i) {
+  if (i === shown) return;
+  shown = i;
+  develop(i).then(t => {
+    if (shown !== i) return; // пока снимок загружался, выбрали другой уровень
+    shot.shotWas.value = shot.shotNow.value; shot.shotNow.value = t; shot.shotMix.value = 0;
+    // В памяти держим только соседние снимки
+    for (const k in prints) if (Math.abs(k - i) > 1) { const old = prints[k]; delete prints[k]; old.then(o => o !== shot.shotWas.value && o.dispose()); }
+    if (PHOTOS[i + 1]) develop(i + 1);
+  }).catch(() => { delete prints[i]; if (shown === i) shown = -1; });
+}
 const waves = [];
-const wave = (x, y, a = 1) => { if (!CALM) { waves.push({ x, y, a, t: 0 }); if (waves.length > 7) waves.shift(); } };
+const wave = (x, y, a = 1) => { if (!CALM) { waves.push({ x, y, a, t: 0 }); if (waves.length > WAVES) waves.shift(); } };
 function drawFloor(dt) {
-  floorColor.lerp(floorGoal, 1 - Math.exp(-dt * 3));
+  table.material.color.lerp(tableGoal, 1 - Math.exp(-dt * 3));
+  shot.shotMix.value = Math.min(1, shot.shotMix.value + dt * 1.4);
   for (const w of waves) w.t += dt;
   while (waves[0] && waves[0].t > 1.6) waves.shift();
-  tiles.forEach((t, i) => {
-    let h = 0;
-    for (const w of waves) {
-      const d = Math.hypot(t.x - w.x, t.y - w.y) - w.t * 15;
-      if (d > -4 && d < 4) h += w.a * Math.exp(-w.t * 2.6 - d * d * 0.35);
-    }
-    M.makeTranslation(t.x, t.y, -0.72 + h * 0.34);
-    floor.setMatrixAt(i, M);
-    floor.setColorAt(i, COL.copy(floorColor).multiplyScalar(t.k + h * 1.5));
-  });
-  floor.instanceMatrix.needsUpdate = floor.instanceColor.needsUpdate = true;
+  shot.waves.value.forEach((v, i) => { const w = waves[i]; if (w) v.set(w.x, w.y - FY, w.t, w.a); else v.set(0, 0, 9, 0); });
 }
 
 /* ---------- Осколки, след, выстрелы ---------- */
@@ -194,53 +276,84 @@ const tune = (notes, step = 0.1, type = 'triangle') => notes.forEach((f, i) => f
 function wakeAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch { ac = null; } }
 
 /* ---------- Состояние ---------- */
-const G = { state: 'title', demo: true, level: 0, score: 0, lives: 3, best: 0, nextLife: 20000, power: null, t: 0, dry: 0, foe: 12, shake: 0 };
+const G = { state: 'title', demo: true, level: 0, score: 0, lives: 3, best: 0, nextLife: 20000, slots: [], relic: null, relicGot: false, net: 0, won: 0, power: null, t: 0, dry: 0, foe: 12, shake: 0 };
 try { G.best = +localStorage.getItem('arkanoid.best') || 0; } catch {}
-let grid = [], bricks = [], balls = [], drops = [], bolts = [], foes = [];
+let grid = [], bricks = [], balls = [], drops = [], bolts = [], foes = [], loot = [];
 const keys = {};
 
 const drop3 = list => { list.forEach(o => scene.remove(o.mesh)); list.length = 0; };
-function clearField() { [balls, drops, bolts, foes].forEach(drop3); }
+function clearField() { [balls, drops, bolts, foes, loot].forEach(drop3); }
 function setPower(p) {
   if (G.power === 'C' && p !== 'C') balls.forEach(b => b.stuck && G.state === 'play' && launch(b));
-  G.power = p; pad.goal = p === 'E' ? 7.6 : 5; hud();
+  G.power = p; pad.goal = (p === 'E' ? 7.6 : 5) * (1 + up('width') * 0.1); hud();
 }
-function loadLevel(i, saved) {
+function loadLevel(i, saved, treasure) {
   drop3(bricks); clearField();
-  G.level = i; G.dry = 0; G.foe = 12;
+  G.level = i; G.dry = 0; G.foe = 12; G.won = 0; G.net = up('net');
+  visit(LEVELS[i].country); lay(i);
   grid = LEVELS[i].map.map(() => Array(COLS).fill(null));
-  floorGoal.set(LEVELS[i].floor);
   LEVELS[i].map.forEach((row, r) => [...row].forEach((ch, c) => {
-    const def = BRICKS[ch], hp = saved ? saved[r * COLS + c] : ch === 'S' ? (i < 4 ? 2 : 3) : 1;
+    const def = BRICKS[ch], hp = saved ? saved[r * COLS + c] : ch === 'S' ? (i < 12 ? 2 : 3) : 1;
     if (!def || !hp) return;
     const mesh = make(def.model || 'brick', def.color), x = (c - 6) * 2, y = ROW0 - r;
     mesh.position.set(x, y, -0.5); scene.add(mesh);
     const b = { r, c, x, y, ch, def, hp, solid: ch === 'X', mesh, hit: 0, drop: CALM ? 1 : -r * 0.05 - c * 0.018 };
     grid[r][c] = b; bricks.push(b);
   }));
+  hideTreasure(saved && treasure);
 }
+const plain = b => !b.def.model && b.gem === undefined;
+const pick = list => list[Math.floor(Math.random() * list.length)];
+function hideTreasure(old) {
+  G.slots = []; G.relic = null; G.relicGot = false;
+  if (old) {
+    G.slots = old.slots; G.relicGot = old.relicGot;
+    old.gems.forEach(([r, c, n]) => at(r, c) && setGem(at(r, c), n));
+    G.relic = old.relic ? at(...old.relic) : null;
+    return;
+  }
+  for (let n = 0; n < 5 + LEVELS[G.level].n + up('digger'); n++) {
+    const b = pick(bricks.filter(plain)); if (!b) break;
+    const x = Math.random();
+    G.slots.push({ k: x < 0.52 ? 0 : x < 0.83 ? 1 : 2, got: null });
+    setGem(b, n);
+  }
+  hideRelic();
+}
+function setGem(b, n) {
+  b.gem = n;
+  const o = make('setting'), g = makeStone(country, G.slots[n].k);
+  o.position.z = 0.74; g.position.z = 0.96; g.scale.setScalar(0.86); b.mesh.add(o, g);
+}
+// Реликвия прячется в обычном блоке без камня. Возвращает false, если прятать уже негде
+function hideRelic() { return !!(G.relic = pick(bricks.filter(plain)) || null); }
 function addBall(x, y, vx, vy, stuck) {
   const mesh = make('ball'); scene.add(mesh);
   const b = { x, y, vx, vy, mesh, stuck: !!stuck, off: 0, hold: 0, past: [] };
   balls.push(b); return b;
 }
-const baseSpeed = () => 15.5 + G.level * 0.6;
+const baseSpeed = () => 15 + G.level * 0.18, topSpeed = () => 22.5 + G.level * 0.12;
 function serve() {
-  clearField(); setPower(null); pad.x = 0; pad.v = 0; pad.w = 5;
+  clearTimeout(toastT);
+  clearField(); setPower(null); pad.x = 0; pad.v = 0; pad.w = pad.goal;
   G.speed = baseSpeed();
   const b = addBall(0, PY + 1, 0, 0, true); b.off = 0.5;
   G.state = 'ready'; G.t = 0;
-  if (!G.demo) say(`Уровень ${G.level + 1}`, `${LEVELS[G.level].name}. ${TOUCH ? 'Коснитесь экрана' : 'Пробел, чтобы запустить мяч'}`);
+  if (!G.demo) say(LEVELS[G.level].name, `${COUNTRIES[country].name}. ${TOUCH ? 'Коснитесь экрана' : 'Пробел, чтобы запустить мяч'}`);
 }
 function aim(b, off) {
   const a = clamp(off / (pad.w / 2 + R), -1, 1) * 1.08;
   b.vx = Math.sin(a) * G.speed; b.vy = Math.cos(a) * G.speed;
 }
 function launch(b) { b.stuck = false; aim(b, b.off); tone(420, 0.1, 'triangle', 0.12, 640); }
-function newGame() {
-  Object.assign(G, { demo: false, score: 0, lives: 3, nextLife: 20000 });
-  loadLevel(0); serve(); hidePanel(); hud();
-  tune([392, 523, 659, 784, 0, 659, 784], 0.1);
+// Новая экспедиция с выбранного уровня
+function newGame(i = nextLevel()) {
+  Object.assign(G, { demo: false, score: 0, lives: 3 + up('life'), nextLife: 20000 });
+  enter(i);
+}
+function enter(i) {
+  paddle.visible = true; hidePanel(); loadLevel(i); serve(); hud();
+  const s = COUNTRIES[country].scale; tune([0, 2, 4, 2, 5, 4].map(n => 392 * 2 ** (((s[n % s.length]) + 12 * Math.floor(n / s.length)) / 12)), 0.11);
 }
 function points(n) {
   if (G.demo) return;
@@ -258,11 +371,49 @@ function hitBrick(b, laser) {
   if (--b.hp > 0) return tone(1050, 0.1, 'sine', 0.09, 900);
   grid[b.r][b.c] = null; bricks.splice(bricks.indexOf(b), 1); scene.remove(b.mesh);
   burst(b.x, b.y, b.def.color);
-  tone(330 * 2 ** ((LEVELS[G.level].map.length - b.r) / 12), 0.12, 'triangle', 0.14);
+  // Высота ноты зависит от ряда, лад от страны
+  { const s = COUNTRIES[country].scale, n = LEVELS[G.level].map.length - 1 - b.r; tone(294 * 2 ** ((s[n % s.length] + 12 * Math.floor(n / s.length)) / 12), 0.16, 'triangle', 0.14); }
+  if (b.gem !== undefined) dropLoot(b, b.gem);
+  if (b === G.relic) { G.relic = null; dropLoot(b); tune([659, 831, 988, 1319], 0.08, 'sine'); }
+  else if (G.relic && Math.max(Math.abs(G.relic.r - b.r), Math.abs(G.relic.c - b.c)) <= 2 + up('compass')) hint(G.relic);
   points(b.ch === 'S' ? 50 * (G.level + 1) : b.def.pts);
-  if (!laser) G.speed = Math.min(G.speed + 0.1, 25);
+  if (!laser) G.speed = Math.min(G.speed + 0.1, topSpeed());
   if (b.ch !== 'S' && !drops.length && balls.length === 1 && Math.random() < 0.2) dropCap(b.x, b.y);
   if (!bricks.some(q => !q.solid)) levelDone();
+}
+// «Горячо»: блок с реликвией вздрагивает и искрит, когда рядом разбили соседа
+function hint(b) { b.hit = 1.6; burst(b.x, b.y, '#fff0a0', 7, 0.7); tone(1760, 0.25, 'sine', 0.05, 2300, 0.08); }
+function dropLoot(b, slot) {
+  const relic = slot === undefined, mesh = relic ? make('relic_' + RELICS[G.level].id) : makeStone(country, G.slots[slot].k); mesh.scale.setScalar(relic ? 1.35 : 1.5); scene.add(mesh);
+  loot.push({ x: clamp(b.x, -11.8, 11.8), y: b.y, vy: 5, relic, slot, mesh, t: rnd(0, 6) });
+  if (relic) { burst(b.x, b.y, '#ffd34d', 24, 1); wave(b.x, b.y, 2); toast(RELICS[G.level].name, 'Реликвия! Ловите её'); }
+}
+function grab(l) {
+  scene.remove(l.mesh); loot.splice(loot.indexOf(l), 1);
+  const c = COUNTRIES[country];
+  if (l.relic) {
+    const id = RELICS[G.level].id, fresh = !hero.relics.includes(id);
+    G.relicGot = true; points(5000); burst(l.x, l.y, '#ffd34d', 24, 1); wave(l.x, PY, 2);
+    if (!G.demo && fresh) hero.relics.push(id);
+    earn(fresh ? RELIC_K : RELIC_AGAIN);
+    toast(RELICS[G.level].name, `Реликвия найдена, плюс ${karat(fresh ? RELIC_K : RELIC_AGAIN)}`); tune([523, 659, 784, 1047, 1319], 0.08);
+  } else {
+    const s = G.slots[l.slot], g = c.stones[s.k], id = c.id + s.k; s.got = true;
+    if (!G.demo) hero.stones[id] = (hero.stones[id] || 0) + 1;
+    points(g.k * 400); earn(g.k); burst(l.x, l.y, g.color, 12, 0.6); wave(l.x, PY, 1); tune([988, 1319, 1568], 0.05, 'sine');
+  }
+  // Полная коллекция страны: три реликвии и все три камня
+  if (!G.demo && !hero.sets.includes(c.id) && c.relics.every((_, n) => hero.relics.includes(c.id + (n + 1))) && c.stones.every((_, n) => hero.stones[c.id + n])) {
+    hero.sets.push(c.id); earn(SET_K); toast(`${c.name}: коллекция собрана`, `Плюс ${karat(SET_K)}`); tune([784, 988, 1175, 1568, 1976], 0.09);
+  }
+  hud();
+}
+function earn(n) { if (!G.demo) { hero.k += n; G.won += n; keep(); } }
+function missLoot(l) {
+  scene.remove(l.mesh); loot.splice(loot.indexOf(l), 1);
+  if (!l.relic) G.slots[l.slot].got = false;
+  else if (hideRelic()) toast('Упущена', 'Реликвия спряталась в другом блоке');
+  tone(220, 0.25, 'sine', 0.08, 110); hud();
 }
 function dropCap(x, y, forced) {
   let k = forced;
@@ -301,7 +452,7 @@ function fire() {
   pad.kick = 1; tone(1300, 0.12, 'sawtooth', 0.045, 300);
 }
 function lose() {
-  setPower(null); drop3(drops); drop3(bolts); drop3(foes);
+  setPower(null); drop3(drops); drop3(bolts); drop3(foes); [...loot].forEach(missLoot);
   burst(pad.x, PY, '#e8402c', 26, 2); wave(pad.x, PY, 2.2); G.shake = CALM ? 0 : 1;
   tone(320, 0.7, 'sawtooth', 0.09, 50);
   G.state = 'dying'; G.t = 0; paddle.visible = false;
@@ -310,7 +461,9 @@ function lose() {
 }
 function levelDone() {
   G.state = 'clear'; G.t = 0; drop3(drops); drop3(bolts); drop3(foes);
-  if (!G.demo) say('Уровень пройден', '');
+  [...loot].forEach(grab); // последнее, что падало, достаётся игроку
+  clearTimeout(toastT);
+  if (!G.demo) { if (!isDone(G.level)) hero.done.push(G.level); keep(); say('Уровень пройден', ''); }
   for (let i = 0; i < 4; i++) wave(rnd(-9, 9), rnd(-8, 10), 1.5);
   tune([523, 659, 784, 1047, 784, 1047], 0.09);
 }
@@ -323,14 +476,14 @@ function step(dt) {
     if (G.t > 1.1) {
       paddle.visible = true;
       if (G.demo) { loadLevel(G.level); serve(); }
-      else if (G.lives > 0) serve(); else finish(false);
+      else if (G.lives > 0) serve(); else over();
     }
     return;
   }
   if (G.state === 'clear') {
-    if (G.t > 1.9) {
+    if (G.t > 1.5) {
       if (G.demo) { loadLevel((G.level + 1) % LEVELS.length); serve(); }
-      else if (G.level + 1 < LEVELS.length) { loadLevel(G.level + 1); serve(); hud(); } else finish(true);
+      else results();
     }
     return;
   }
@@ -347,7 +500,7 @@ function step(dt) {
   if (touchX !== null) pad.v = clamp((touchX - pad.x) * 18, -60, 60);
   else {
     // Быстрый разгон и ещё более быстрая остановка: короткое нажатие двигает чуть-чуть
-    const goal = dir * 27, rate = dir && Math.sign(dir) === Math.sign(pad.v || dir) ? 210 : 420;
+    const f = 1 + up('speed') * 0.12, goal = dir * 27 * f, rate = (dir && Math.sign(dir) === Math.sign(pad.v || dir) ? 210 : 420) * f;
     pad.v += clamp(goal - pad.v, -rate * dt, rate * dt);
   }
   const lim = W - pad.w / 2;
@@ -357,14 +510,14 @@ function step(dt) {
   for (const b of [...balls]) moveBall(b, dt);
   if (G.state === 'clear') return;
   if (G.state === 'play') {
-    G.speed = Math.min(G.speed + dt * 0.05, 25);
+    G.speed = Math.min(G.speed + dt * 0.05, topSpeed());
     G.dry += dt;
     if (!balls.length) return lose();
     G.foe -= dt;
     if (G.foe < 0 && foes.length < 2) {
       G.foe = rnd(11, 18);
-      const mesh = make('drone'), x = Math.random() < 0.5 ? -7 : 7; scene.add(mesh);
-      foes.push({ x, y: TOP + 0.3, x0: x, t: 0, mesh });
+      const kind = Math.random() < 0.5 ? 1 : 2, mesh = make(`foe_${COUNTRIES[country].id}${kind}`), x = Math.random() < 0.5 ? -7 : 7; scene.add(mesh);
+      foes.push({ x, y: TOP + 0.3, x0: x, t: 0, mesh, big: kind === 2 });
     }
   }
   for (const d of [...drops]) {
@@ -372,9 +525,17 @@ function step(dt) {
     if (d.y < PY + 1 && d.y > PY - 0.8 && Math.abs(d.x - pad.x) < pad.w / 2 + 0.8) { scene.remove(d.mesh); drops.splice(drops.indexOf(d), 1); take(d.k); }
     else if (d.y < LOST) { scene.remove(d.mesh); drops.splice(drops.indexOf(d), 1); }
   }
+  for (const l of [...loot]) {
+    // Сначала подскакивает, потом падает с постоянной скоростью
+    l.vy = Math.max(l.vy - 16 * dt, l.relic ? -4.2 : -5.4); l.y = Math.min(l.y + l.vy * dt, TOP - 0.8); l.t += dt;
+    const pull = [0, 4, 6.5, 9][up('magnet')], gap = pad.x - l.x;
+    if (l.y < 3 && l.y > PY - 1 && Math.abs(gap) < pull + pad.w / 2) l.x += clamp(gap, -pull * dt, pull * dt);
+    if (l.y < PY + 1 && l.y > PY - 0.8 && Math.abs(l.x - pad.x) < pad.w / 2 + 0.7) grab(l);
+    else if (l.y < LOST) missLoot(l);
+  }
   for (const l of [...bolts]) {
     l.y += 34 * dt;
-    const b = brickAt(l.x, l.y + 0.5), f = foes.find(f => Math.hypot(f.x - l.x, f.y - l.y) < 1);
+    const b = brickAt(l.x, l.y + 0.5), f = foes.find(f => Math.hypot(f.x - l.x, f.y - l.y) < 1.2);
     if (b || f || l.y > TOP) {
       scene.remove(l.mesh); bolts.splice(bolts.indexOf(l), 1);
       if (f) killFoe(f); else if (b) hitBrick(b, true);
@@ -415,6 +576,9 @@ function moveBall(b, dt) {
     if (G.power === 'C') { b.stuck = true; b.hold = 0; b.off = b.x - pad.x; tone(200, 0.1, 'sine', 0.12, 150); }
     else { aim(b, b.x - pad.x); tone(300, 0.07, 'triangle', 0.14, 380); }
   }
+  if (G.net > 0 && b.vy < 0 && b.y < -15.4 && balls.length === 1) {
+    G.net--; b.y = -15.4; b.vy = Math.abs(b.vy); burst(b.x, b.y, '#8ff5e4', 18, 2); wave(b.x, b.y, 1.6); tone(180, 0.3, 'sine', 0.15, 520);
+  }
   if (b.y < LOST) { scene.remove(b.mesh); balls.splice(balls.indexOf(b), 1); return; }
 
   // Блоки: самый глубоко задетый сосед; внутренние швы между блоками не считаются гранями
@@ -437,7 +601,7 @@ function moveBall(b, dt) {
     hitBrick(q);
     if (G.state === 'clear') return;
   }
-  const f = foes.find(f => Math.hypot(f.x - b.x, f.y - b.y) < 0.75 + R);
+  const f = foes.find(f => Math.hypot(f.x - b.x, f.y - b.y) < 1.05 + R);
   if (f) {
     const a = Math.atan2(b.x - f.x, b.y - f.y); b.vx = Math.sin(a) * G.speed; b.vy = Math.cos(a) * G.speed;
     killFoe(f);
@@ -445,37 +609,104 @@ function moveBall(b, dt) {
 }
 
 /* ---------- Интерфейс ---------- */
-const nf = new Intl.NumberFormat('ru-RU');
+const img = (id, name, cls = '') => `<img class="${cls}" src="${icons[id]}" alt="${name}" title="${name}">`;
 function hud() {
-  $('score').textContent = nf.format(G.demo ? 0 : G.score); $('best').textContent = nf.format(G.best); $('level').textContent = G.level + 1;
+  const c = COUNTRIES[country];
+  $('score').textContent = nf.format(G.demo ? 0 : G.score); $('best').textContent = nf.format(G.best); $('karat').textContent = nf.format(hero.k);
+  $('where').textContent = c.name; $('level').textContent = `${LEVELS[G.level].n + 1}/3`;
   $('lives').innerHTML = '<i></i>'.repeat(Math.min(G.lives, 8)); $('lives').setAttribute('aria-label', 'Жизней: ' + G.lives);
   const p = !G.demo && G.power;
   $('bonus').innerHTML = p ? `<b style="background:${CAPS[p].color}">${p}</b><br>${CAPS[p].name}` : '';
+  $('loot').innerHTML = lootRow();
+}
+// Камни уровня по порядку: тень, пойман или упущен; последней стоит реликвия
+function lootRow() {
+  const c = COUNTRIES[country];
+  return G.slots.map(s => img(c.id + 's' + s.k, c.stones[s.k].name, s.got ? 'got' : s.got === false ? 'lost' : '')).join('') + img(RELICS[G.level].id, RELICS[G.level].name, G.relicGot ? 'got' : '');
 }
 function say(h, p) { const s = $('say'); s.children[0].textContent = h; s.children[1].textContent = p; s.classList.add('on'); }
 const hush = () => $('say').classList.remove('on');
-function showPanel(title, text, go, again) {
-  hush(); $('ptitle').textContent = title; $('ptext').textContent = text; $('go').textContent = go; $('again').hidden = !again;
-  $('panel').hidden = false; $('go').focus({ preventScroll: true });
+let toastT = 0;
+function toast(h, p) {
+  if (G.demo || G.state !== 'play') return;
+  say(h, p); clearTimeout(toastT); toastT = setTimeout(hush, 1700);
 }
+
+/* Экраны. Каждый рисуется в одну карточку; кнопки: [подпись, действие, второстепенная] */
+let shownAt = 0, acts = [], screen = null;
+function show(fn, title, html, buttons, wide) {
+  clearTimeout(toastT); hush(); screen = fn; acts = buttons.map(b => b[1]);
+  $('ptitle').textContent = title; $('pbody').innerHTML = html;
+  $('pbtns').innerHTML = buttons.map(([t, , alt], i) => `<button data-act="${i}" class="${alt ? 'alt' : ''}">${t}</button>`).join('');
+  $('card').classList.toggle('wide', !!wide); $('panel').hidden = false; $('panel').scrollTop = 0; shownAt = performance.now();
+  $('pbtns').firstElementChild.focus({ preventScroll: true });
+}
+$('card').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  // Полсекунды защиты: пробел, нажатый в игре, не должен сразу закрыть новый экран
+  if (!b || b.disabled || performance.now() - shownAt < 450) return;
+  wakeAudio();
+  if (b.dataset.act) acts[b.dataset.act]();
+  else if (b.dataset.level) newGame(+b.dataset.level);
+  else if (b.dataset.buy) buy(b.dataset.buy);
+});
 function hidePanel() { $('panel').hidden = true; document.activeElement?.blur?.(); window.focus(); }
+const HELP = `<div class="keys"><span><kbd>←</kbd> <kbd>→</kbd></span><div>двигать ракетку (или A и D)</div><span><kbd>Пробел</kbd></span><div>запустить мяч, стрелять лазером</div><span><kbd>P</kbd> <kbd>M</kbd></span><div>пауза и звук</div></div>
+  <div class="caps">${Object.entries(CAPS).map(([k, c]) => `<div><b style="background:${c.color}">${k}</b>${c.name}</div>`).join('')}</div>`;
+const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
+const credit = p => `<p class="shot">На поле: ${p.place}. Фото: <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.author)}</a>, <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a>, обработано.</p>`;
+const links = back => [['Карта мира', () => world(back), 1], ['Мастерская', () => shop(back), 1]];
+function title() {
+  const i = nextLevel();
+  show(title, 'Арканоид', '<p>Охота за сокровищами в десяти странах. Ловите самоцветы, вставленные в блоки, и ищите спрятанную реликвию: если разбить блок рядом с ней, она заискрит.</p>' + HELP,
+    [[hero.done.length ? `Дальше: ${COUNTRIES[LEVELS[i].country].name}` : 'Играть', () => newGame()], ...links(title)]);
+}
+function results() {
+  G.state = 'result'; const last = G.level + 1 === LEVELS.length, n = G.slots.filter(s => s.got).length;
+  show(results, 'Уровень пройден', `<div class="haul">${lootRow()}</div><p>Камней поймано: ${n} из ${G.slots.length}. ${RELICS[G.level].name}: ${G.relicGot ? 'у вас' : 'не найдена, за ней можно вернуться через карту'}.</p><p><b>Заработано ${karat(G.won)}</b>, всего ${nf.format(hero.k)}.</p>`,
+    [last ? ['Начать новую экспедицию', () => newGame()] : [`Дальше: ${LEVELS[G.level + 1].name}`, () => { if (LEVELS[G.level + 1].n === 0) G.lives++; enter(G.level + 1); }], ...links(results)]);
+}
+function over() {
+  G.state = 'over'; clearField(); const i = G.level;
+  show(over, 'Экспедиция окончена', `<p>${COUNTRIES[country].name}, «${LEVELS[i].name}». Счёт ${nf.format(G.score)}.${G.score && G.score >= G.best ? ' Это новый рекорд!' : ''}</p><p>Собранные сокровища остаются у вас: ${karat(hero.k)}.</p>`,
+    [['Ещё раз', () => newGame(i)], ...links(over)]);
+  tune([392, 349, 311, 262], 0.18);
+}
+function world(back) {
+  show(() => world(back), 'Карта мира', `<p>Реликвии: ${hero.relics.length} из ${RELICS.length}. Коллекции: ${hero.sets.length} из ${COUNTRIES.length}. За три реликвии и три камня страны: ${karat(SET_K)}.</p>
+    <div class="world">${COUNTRIES.map((c, ci) => `<section class="${isOpen(ci * 3) ? '' : 'shut'}" style="background:${c.table}"><h3>${c.name}${hero.sets.includes(c.id) ? ' ★' : ''}</h3>
+      <div class="shelf">${c.relics.map((q, n) => { const has = hero.relics.includes(c.id + (n + 1)); return img(c.id + (n + 1), has ? q : 'Не найдена', has ? 'got' : ''); }).join('')}</div>
+      <div class="gems">${c.stones.map((d, n) => { const k = hero.stones[c.id + n] || 0; return `<span>${img(c.id + 's' + n, d.name, k ? 'got' : '')}${d.name}${k ? ` ×${k}` : ''}</span>`; }).join('')}</div>
+      <div class="lv">${c.levels.map((l, n) => { const i = ci * 3 + n; return `<button data-level="${i}" title="${l.name}" aria-label="${c.name}, уровень ${n + 1}: ${l.name}" ${isOpen(i) ? '' : 'disabled'}>${n + 1}${isDone(i) ? ' ✓' : ''}</button>`; }).join('')}</div></section>`).join('')}</div>`,
+    [['Назад', back]], true);
+}
+function shop(back) {
+  show(() => shop(back), 'Мастерская', `<p>У вас <b>${karat(hero.k)}</b>. Траты не убирают камни и реликвии из коллекции.</p>
+    <div class="shop">${UPGRADES.map(u => { const l = up(u.id), c = u.cost[l]; return `<div><div><h3>${u.name}</h3>${u.text}<div class="pips">${u.cost.map((_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div></div>
+      <button data-buy="${u.id}" ${c === undefined || c > hero.k ? 'disabled' : ''}>${c === undefined ? 'Куплено' : karat(c)}</button></div>`; }).join('')}</div>`, [['Назад', back]], true);
+}
+function buy(id) {
+  const c = UPGRADES.find(u => u.id === id).cost[up(id)];
+  if (c === undefined || c > hero.k) return;
+  hero.k -= c; hero.up[id] = up(id) + 1; keep();
+  if (id === 'net') G.net++;
+  if (id === 'life' && !G.demo) G.lives++;
+  setPower(G.power); tune([523, 784, 1047], 0.07);
+  const y = $('panel').scrollTop; screen(); $('panel').scrollTop = y; shownAt = 0;
+  (document.querySelector(`[data-buy="${id}"]:not(:disabled)`) || $('pbtns').firstElementChild).focus({ preventScroll: true });
+}
 let before = 'play';
 function pause() {
   if (G.demo || !['play', 'ready', 'dying', 'clear'].includes(G.state)) return;
-  before = G.state; G.state = 'pause'; release();
-  showPanel('Пауза', `Уровень ${G.level + 1}, счёт ${nf.format(G.score)}.`, 'Продолжить', true);
+  before = G.state; G.state = 'pause'; release(); paused();
+}
+function paused() {
+  show(paused, 'Пауза', `<p>${COUNTRIES[country].name}, «${LEVELS[G.level].name}». Счёт ${nf.format(G.score)}.</p>` + HELP + credit(PHOTOS[G.level]), [['Продолжить', resume], ...links(paused)]);
 }
 function resume() {
   G.state = before; hidePanel();
-  if (before === 'ready') say(`Уровень ${G.level + 1}`, TOUCH ? 'Коснитесь экрана' : 'Пробел, чтобы запустить мяч');
+  if (before === 'ready') say(LEVELS[G.level].name, TOUCH ? 'Коснитесь экрана' : 'Пробел, чтобы запустить мяч');
 }
-function finish(win) {
-  G.state = 'over'; clearField();
-  const rec = G.score > 0 && G.score >= G.best ? ' Это новый рекорд!' : '';
-  showPanel(win ? 'Победа!' : 'Игра окончена', `${win ? 'Все восемь уровней пройдены.' : `Вы дошли до уровня ${G.level + 1}.`} Счёт ${nf.format(G.score)}.${rec}`, 'Играть ещё', false);
-  tune(win ? [523, 659, 784, 1047, 0, 784, 1047, 1319] : [392, 349, 311, 262], win ? 0.12 : 0.18);
-}
-function go() { wakeAudio(); G.state === 'pause' ? resume() : newGame(); }
 function press() {
   if (G.state === 'ready') { G.state = 'play'; hush(); balls.forEach(b => b.stuck && launch(b)); }
   else if (G.state === 'play') {
@@ -483,9 +714,6 @@ function press() {
     else if (G.power === 'L') fire();
   }
 }
-$('go').onclick = go;
-$('again').onclick = () => { wakeAudio(); paddle.visible = true; newGame(); };
-$('caps').innerHTML = Object.entries(CAPS).map(([k, c]) => `<div><b style="background:${c.color}">${k}</b>${c.name}</div>`).join('');
 
 /* ---------- Управление ---------- */
 const MAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
@@ -496,8 +724,20 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyM') { muted = !muted; $('snd').textContent = muted ? 'звук выключен' : 'звук'; return; }
   if (e.code === 'KeyP' || e.code === 'Escape') { if (e.repeat) return; wakeAudio(); G.state === 'pause' ? resume() : pause(); return; }
   if (open) {
-    // На кнопке пробел и Enter сработают сами
-    if ((e.code === 'Space' || e.code === 'Enter') && document.activeElement?.tagName !== 'BUTTON' && !e.repeat) { e.preventDefault(); go(); }
+    // Стрелки ходят по кнопкам, пробел и Enter нажимают выбранную
+    const all = [...document.querySelectorAll('#card button:not(:disabled)')], cur = document.activeElement?.closest?.('#card button');
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
+    if (!cur && (d || e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); all.at(-1)?.focus(); }
+    else if (d) {
+      e.preventDefault();
+      const mid = b => { const q = b.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }, [x, y] = mid(cur);
+      let best = null, low = Infinity;
+      for (const b of all) {
+        const [bx, by] = mid(b), f = (bx - x) * d[0] + (by - y) * d[1], side = Math.abs((bx - x) * d[1]) + Math.abs((by - y) * d[0]);
+        if (b !== cur && f > 4 && f + side * 2.5 < low) { low = f + side * 2.5; best = b; }
+      }
+      best?.focus(); best?.scrollIntoView({ block: 'nearest' });
+    } else if (e.repeat && (e.code === 'Space' || e.code === 'Enter')) e.preventDefault();
     return;
   }
   if (MAP[e.code]) { keys[MAP[e.code]] = true; e.preventDefault(); }
@@ -519,7 +759,7 @@ const eye = new THREE.Vector3();
 function layout() {
   const w = innerWidth, h = innerHeight, narrow = w < h * 1.42;
   document.body.classList.toggle('narrow', narrow);
-  const L = narrow ? 8 : 226, T = narrow ? 66 : 14, bw = Math.max(120, w - L * 2), bh = Math.max(120, h - T - 14);
+  const L = narrow ? 8 : 226, T = narrow ? 98 : 14, bw = Math.max(120, w - L * 2), bh = Math.max(120, h - T - 14);
   renderer.setSize(w, h, false);
   camera.aspect = bw / bh;
   camera.setViewOffset(bw, bh, -L, -T, w, h);
@@ -561,8 +801,18 @@ function draw(dt) {
   lamp.intensity = balls[0] ? 26 : 0; if (balls[0]) lamp.position.set(balls[0].x, balls[0].y, 1.6);
   // Покачивание вместо полного оборота, чтобы буква всегда читалась
   for (const d of drops) { d.mesh.position.set(d.x, d.y, 0.35); d.mesh.rotation.set(Math.sin(d.t * 5) * 0.45, 0, 0); }
+  for (const l of loot) { l.mesh.position.set(l.x, l.y, 0.9); l.mesh.rotation.set(Math.sin(l.t * 2.3) * 0.5, Math.sin(l.t * 3.1) * 0.7, l.relic ? 0 : l.t); }
+  // Камни в блоках переливаются
+  if (!CALM) stoneMat[country].forEach((m, i) => { m.envMapIntensity = 1.6 + Math.sin(performance.now() / 420 + i * 2) * 0.7; });
+  net.visible = G.net > 0 && !G.demo;
   for (const l of bolts) l.mesh.position.set(l.x, l.y, 0.4);
-  for (const f of foes) { f.mesh.position.set(f.x, f.y, 1.1); f.mesh.rotation.set(0.35 * Math.sin(f.t * 2), 0.35 * Math.cos(f.t * 2.3), f.t * 3); }
+  for (const f of foes) {
+    // Смотрит на игрока, покачивается, крылья машут
+    const o = f.mesh, flap = Math.sin(f.t * 13) * 0.7;
+    o.position.set(f.x, f.y, 1.1 + Math.sin(f.t * 3) * 0.2); o.scale.setScalar(f.big ? 0.75 : 1.2);
+    o.rotation.set(0.12 * Math.sin(f.t * 2), 0.25 * Math.sin(f.t * 2.3), Math.cos(f.t * 1.1) * 0.35);
+    for (const m of o.children) if (m.name === 'wingR') m.rotation.y = -flap; else if (m.name === 'wingL') m.rotation.y = flap;
+  }
   G.shake *= Math.exp(-dt * 6);
   camera.position.set(eye.x + rnd(-0.4, 0.4) * G.shake, eye.y + rnd(-0.4, 0.4) * G.shake, eye.z);
   renderer.render(scene, camera);
@@ -578,19 +828,17 @@ function frame(now) {
 
 /* ---------- Запуск ---------- */
 function start(saved) {
-  if (saved && saved.map) {
+  if (saved && saved.map && saved.v === 2) {
     Object.assign(G, { demo: false, score: saved.score, lives: saved.lives, nextLife: saved.nextLife });
-    loadLevel(saved.level, saved.map); serve(); hud(); pause();
-  } else {
-    loadLevel(0); serve(); hud();
-    showPanel('Арканоид', 'Разбейте все блоки и не упустите мяч. Ловите капсулы, в них бонусы:', 'Играть', false);
-  }
+    loadLevel(saved.level, saved.map, saved.treasure); serve(); hud(); pause();
+  } else { loadLevel(nextLevel()); serve(); hud(); title(); }
   requestAnimationFrame(frame);
 }
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => {
-  if (G.demo || G.state === 'over' || G.state === 'clear' || G.lives < 1) return {};
+  if (G.demo || ['over', 'clear', 'result'].includes(G.state) || G.lives < 1) return {};
   const map = Array(grid.length * COLS).fill(0); bricks.forEach(b => { map[b.r * COLS + b.c] = b.hp; });
-  return { level: G.level, score: G.score, lives: G.lives, nextLife: G.nextLife, map };
+  return { v: 2, level: G.level, score: G.score, lives: G.lives, nextLife: G.nextLife, map,
+    treasure: { slots: G.slots, relicGot: G.relicGot, relic: G.relic && [G.relic.r, G.relic.c], gems: bricks.filter(b => b.gem !== undefined).map(b => [b.r, b.c, b.gem]) } };
 });
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});

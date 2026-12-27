@@ -1,0 +1,4 @@
+# Скарабей
+shell = sphere(0.6, segs=24, rings=14) | scale(0.95, 1.15, 0.55) | cut(box(0.05, 1.0, 0.3, at=(0, -0.28, 0.34))) | cut(box(1.3, 0.05, 0.3, at=(0, 0.26, 0.32))) | smooth(35) | mat("teal", color=(0.08, 0.42, 0.72), metallic=0.1, roughness=0.15)
+head = sphere(0.3, segs=18, rings=10) | scale(1.2, 0.8, 0.6) | move(0, 0.72, 0) | smooth(60) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+legs = union([box(0.42, 0.1, 0.12) | rot(0, 0, s*a) | move(s*0.68, y, -0.05) for s in [-1, 1] for (y, a) in [(0.45, 35), (0.0, 0), (-0.42, -35)]]) | flat() | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)

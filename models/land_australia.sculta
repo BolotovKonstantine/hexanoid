@@ -1,0 +1,5 @@
+# Австралия: паруса оперы
+_q = sphere(1.0, segs=24, rings=14) | scale(0.8, 1.5, 2.2) | cut(box(4, 4, 6, at=(0, -2.0, 0))) | cut(box(4, 6, 6, at=(0, 0, -3.0)))
+sails = (_q | scale(1.5, 1.2, 1.6) | move(0, -0.8, 0.8)) | add(_q | scale(1.2, 1, 1.15) | move(0, -2.0, 0.8)) | add(_q | scale(1.0, 0.8, 1.0) | move(2.2, -0.9, 0.8)) | add(_q | scale(0.8, 0.8, 0.7) | move(2.2, -1.8, 0.8)) | add(_q | scale(1.0, 0.8, 0.9) | move(-2.1, -1.2, 0.8)) | smooth(35) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
+glass = union([sphere(1.0, segs=20, rings=12) | scale(sx, 0.12, sz) | cut(box(9, 9, 9, at=(0, 0, -4.5))) | move(x, y, 0.8) for (x, y, sx, sz) in [(0, -2.0, 0.8, 2.2), (0, -0.82, 1.05, 3.1), (2.2, -1.8, 0.55, 1.4), (2.2, -0.9, 0.7, 1.95), (-2.1, -1.2, 0.7, 1.8)]]) | smooth(35) | mat("teal", color=(0.08, 0.58, 0.60), metallic=0.05, roughness=0.25)
+base = box(7.2, 5.0, 0.8, z0=0) | bevel(vertical, 0.8, segs=3) | smooth(35) | mat("earth", color=(0.72, 0.32, 0.16), metallic=0, roughness=0.7)
