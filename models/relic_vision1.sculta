@@ -1,0 +1,4 @@
+# Белый плод
+fruit = sphere(0.72, segs=28, rings=18) | scale(1, 0.95, 0.9) | move(0, -0.15, 0) | smooth(60) | mat("fruit", color=(1.0, 0.98, 0.94), metallic=0, roughness=0.15, emissive=(0.35, 0.33, 0.28))
+stem = tube([(0, 0.5, 0), (0.05, 0.75, 0), (0.18, 0.95, 0)], r=0.06) | smooth(50) | mat("bark", color=(0.36, 0.22, 0.13), metallic=0, roughness=0.7)
+leaves = sphere(0.36, segs=14, rings=8) | scale(1.2, 0.45, 0.25) | rot(0, 0, 25) | move(0.5, 0.75, 0.05) | add(sphere(0.3, segs=14, rings=8) | scale(1.2, 0.45, 0.25) | rot(0, 0, 155) | move(-0.32, 0.72, 0.05)) | smooth(50) | mat("leaf", color=(0.16, 0.58, 0.26), metallic=0, roughness=0.45)

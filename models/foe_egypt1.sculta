@@ -1,6 +1,0 @@
-# Крылатый скарабей
-body = sphere(0.5, segs=20, rings=12) | scale(0.9, 1.15, 0.65) | cut(box(0.05, 0.9, 0.3, at=(0, 0.2, 0.36))) | smooth(35) | mat("blue", color=(0.12, 0.30, 0.80), metallic=0.05, roughness=0.2)
-head = sphere(0.26, segs=14, rings=8) | scale(1.2, 0.8, 0.7) | move(0, -0.62, 0) | smooth(50) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
-wingR = extrude2d([(0.3, -0.35), (1.0, -0.6), (1.45, -0.2), (1.2, 0.25), (0.35, 0.3)], 0, 0.08) | flat() | mat("teal", color=(0.08, 0.58, 0.60), metallic=0.05, roughness=0.25)
-wingL = extrude2d([(-0.35, 0.3), (-1.2, 0.25), (-1.45, -0.2), (-1.0, -0.6), (-0.3, -0.35)], 0, 0.08) | flat() | mat("teal", color=(0.08, 0.58, 0.60), metallic=0.05, roughness=0.25)
-sun = sphere(0.2, segs=14, rings=8) | move(0, -0.95, 0.05) | smooth(60) | mat("red", color=(0.88, 0.13, 0.10), metallic=0.05, roughness=0.2)

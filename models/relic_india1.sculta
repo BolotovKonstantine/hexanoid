@@ -1,5 +1,0 @@
-# Лотос
-_p = sphere(0.3, segs=14, rings=10) | scale(0.62, 1.5, 0.45)
-outer = union([_p | move(0, 0.52, 0) | rot(0, 0, 45*i) for i in range(8)]) | smooth(60) | mat("pink", color=(0.95, 0.42, 0.60), metallic=0.05, roughness=0.25)
-inner = union([_p | scale(0.8, 0.75, 1) | move(0, 0.3, 0.16) | rot(0, 0, 60*i) for i in range(6)]) | smooth(60) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
-core = sphere(0.2, segs=16, rings=10) | move(0, 0, 0.26) | smooth(60) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)

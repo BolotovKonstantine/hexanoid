@@ -1,0 +1,5 @@
+# Капсула вредного бонуса N
+_a = sphere(0.4, segs=28, rings=16)
+pill = cyl(0.4, 1.0, segs=28, axis=x) | add(_a, at=[(-0.5,0,0),(0.5,0,0)]) | smooth(50) | mat("enamel", color=(1, 1, 1), metallic=0.0, roughness=0.15)
+spikes = union([cone(0.12, 0.01, 0.34, segs=8) | rot(-90*s, 0, 0) | move(x, 0.52*s, 0) for x in [-0.55, 0, 0.55] for s in [-1, 1]]) | add(union([cone(0.12, 0.01, 0.34, segs=8) | rot(0, 90*s, 0) | move(1.02*s, 0, 0) for s in [-1, 1]])) | flat() | mat("evil", color=(1.0, 0.2, 0.1), metallic=0, roughness=0.1, emissive=(0.9, 0.08, 0.02))
+letter = text3d("N", height=0.56, depth=0.24) | align(x, center, 0) | align(y, center, 0) | align(z, max, 0.47) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)

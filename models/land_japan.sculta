@@ -1,6 +1,0 @@
-# Япония: тории и сакура
-gate = cyl(0.3, 4.6, segs=16, z0=0) | move(-1.7, 0, 0) | add(cyl(0.3, 4.6, segs=16, z0=0) | move(1.7, 0, 0)) | add(box(4.6, 0.4, 0.4, z0=3.3)) | add(box(0.4, 0.3, 0.9, z0=3.6)) | smooth(35) | mat("red", color=(0.86, 0.13, 0.10), metallic=0.05, roughness=0.2)
-top = extrude2d([(-3.1, 5.0), (-2.7, 4.5), (2.7, 4.5), (3.1, 5.0), (3.0, 5.2), (1.4, 4.95), (-1.4, 4.95), (-3.0, 5.2)], -0.4, 0.4, plane="xz") | flat() | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.3)
-base = cyl(0.42, 0.5, segs=16, z0=0) | move(-1.7, 0, 0) | add(cyl(0.42, 0.5, segs=16, z0=0) | move(1.7, 0, 0)) | smooth(35) | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.3)
-tree = cone(0.24, 0.14, 2.0, segs=8) | align_z0(0) | move(3.0, -1.6, 0) | flat() | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)
-bloom = union([icosphere(r, subdiv=1) | move(x, y, z) for (x, y, z, r) in [(3.0, -1.6, 2.5, 0.95), (3.7, -1.8, 2.1, 0.65), (2.3, -1.7, 2.1, 0.65)]]) | flat() | mat("sakura", color=(1.0, 0.72, 0.82), metallic=0, roughness=0.5)

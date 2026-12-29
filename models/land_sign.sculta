@@ -1,0 +1,7 @@
+# Стена Зарахемлы и новая звезда
+wall = box(6.6, 0.9, 2.2, at=(0, 0.3, 1.1)) | add(union([box(0.55, 0.9, 0.45, at=(-3.0 + 1.0*i, 0.3, 2.4)) for i in range(7)])) | flat() | mat("stone", color=(0.66, 0.64, 0.60), metallic=0, roughness=0.7)
+gate = box(1.5, 0.2, 1.6, at=(0, -0.2, 0.8)) | flat() | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)
+towers = union([cyl(0.75, 3.0, segs=16, at=(x, 0.3, 1.5)) for x in [-3.0, 3.0]]) | smooth(35) | mat("sand", color=(0.93, 0.76, 0.45), metallic=0, roughness=0.65)
+star = extrude2d([(0, 1.2), (0.22, 0.26), (1.1, 0), (0.22, -0.26), (0, -1.2), (-0.22, -0.26), (-1.1, 0), (-0.22, 0.26)], -0.1, 0.1, plane="xz") | move(0.9, 0.3, 5.0) | flat() | mat("glow", color=(1.0, 0.95, 0.75), metallic=0, roughness=0.1, emissive=(0.9, 0.78, 0.4))
+pole = cyl(0.06, 1.6, segs=8, at=(0.9, 0.3, 3.2)) | flat() | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+ground = cyl(3.9, 0.3, segs=28, z0=-0.3) | scale(1.0, 0.7, 1) | smooth(35) | mat("leaf", color=(0.16, 0.58, 0.26), metallic=0, roughness=0.45)

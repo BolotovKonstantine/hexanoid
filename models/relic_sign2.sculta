@@ -1,0 +1,4 @@
+# Стрелы, не попавшие в цель
+shafts = union([cyl(0.045, 1.7, segs=10, axis=y) | rot(0, 0, a) | move(x, 0, z) for (x, z, a) in [(-0.1, 0, 32), (0.1, 0.12, -32), (0, 0.24, 0)]]) | smooth(35) | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)
+heads = union([extrude2d([(-0.14, 0.75), (0.14, 0.75), (0, 1.08)], -0.05, 0.05) | rot(0, 0, a) | move(x, 0, z) for (x, z, a) in [(-0.1, 0, 32), (0.1, 0.12, -32), (0, 0.24, 0)]]) | flat() | mat("silver", color=(0.86, 0.88, 0.92), metallic=0.9, roughness=0.2)
+fins = union([box(0.26, 0.32, 0.04, at=(0, -0.75, 0)) | rot(0, 0, a) | move(x, 0, z) for (x, z, a) in [(-0.1, 0, 32), (0.1, 0.12, -32), (0, 0.24, 0)]]) | flat() | mat("red", color=(0.86, 0.13, 0.10), metallic=0.05, roughness=0.25)

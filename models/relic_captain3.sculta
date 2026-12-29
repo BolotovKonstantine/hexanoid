@@ -1,0 +1,4 @@
+# Щит юного воина
+shield = cyl(0.88, 0.16, segs=32) | add(sphere(0.8, segs=28, rings=12) | scale(1, 1, 0.25)) | smooth(40) | mat("red", color=(0.86, 0.13, 0.10), metallic=0.05, roughness=0.25)
+rim = torus(0.86, 0.08, segs=36, rings=10) | add(sphere(0.2, segs=16, rings=10) | move(0, 0, 0.22)) | smooth(50) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+rays = union([box(0.09, 0.42, 0.05) | move(0, 0.5, 0.17) | rot(0, 0, 45*i) for i in range(8)]) | flat() | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)

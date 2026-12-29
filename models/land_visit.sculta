@@ -1,0 +1,6 @@
+# Храм в земле Изобилия
+steps = union([box(6.4 - 1.0*i, 4.4 - 0.75*i, 0.45, at=(0, 0, 0.22 + 0.45*i)) for i in range(4)]) | flat() | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
+stairs = union([box(1.3, 0.4, 0.45*(i + 1), at=(0, -2.3 + 0.38*i, 0.225*(i + 1))) for i in range(4)]) | flat() | mat("stone", color=(0.66, 0.64, 0.60), metallic=0, roughness=0.7)
+hall = box(2.0, 1.5, 1.6, at=(0, 0.1, 2.6)) | add(box(2.5, 1.9, 0.3, at=(0, 0.1, 3.5))) | flat() | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
+trim = box(2.6, 2.0, 0.12, at=(0, 0.1, 3.72)) | add(box(0.6, 0.1, 1.1, at=(0, -0.7, 2.35))) | flat() | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+light = cone(0.95, 0.25, 2.4, segs=20) | move(0, 0.1, 5.0) | smooth(50) | mat("glow", color=(1.0, 0.95, 0.75), metallic=0, roughness=0.1, emissive=(0.9, 0.78, 0.4))

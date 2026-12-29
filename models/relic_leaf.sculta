@@ -1,0 +1,4 @@
+# Золотой лист со стихом
+plate = extrude2d([(-0.68, -0.9), (0.68, -0.9), (0.68, 0.9), (-0.68, 0.9)], -0.06, 0.06) | bevel(all, 0.03, segs=1) | flat() | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+lines = union([box(w, 0.07, 0.04, at=(-0.46 + w/2, 0.5 - 0.2*i, 0.06)) for (i, w) in [(0, 0.92), (1, 0.7), (2, 0.88), (3, 0.6), (4, 0.9), (5, 0.45)]]) | flat() | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.25)
+rings = union([torus(0.13, 0.04, segs=16, rings=8) | rot(0, 90, 0) | move(x, 0.9, 0) for x in [-0.35, 0.35]]) | smooth(50) | mat("silver", color=(0.86, 0.88, 0.92), metallic=0.9, roughness=0.2)

@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Арканоид</title>
-<meta name="claude:search" content="Арканоид: браузерная 3D-игра с ракеткой, мячом и блоками, breakout / arkanoid, охота за сокровищами по десяти странам. Игрок двигает ракетку стрелками, разбивает блоки на 30 уровнях, ловит самоцветы, ищет спрятанные реликвии и покупает улучшения. Выглядит как настольная игрушка: кремовый корпус, медные трубы, шестиугольная плитка, макеты пирамид, пагод и храмов.">
+<title>Золотые листы: арканоид по Книге Мормона</title>
+<meta name="claude:search" content="Золотые листы / Golden Plates: браузерный 3D-арканоид по Книге Мормона на русском и английском. Десять глав, 30 уровней истории и 33 уровня со стихами семинарии (scripture mastery, doctrinal mastery). Book of Mormon brick breaker, arkanoid, breakout game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@500;700&display=swap">
 <style>
@@ -30,12 +30,12 @@ h1,h2,.num{font-family:"Dela Gothic One","Arial Black",sans-serif;font-weight:40
 .haul{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.haul img{width:52px;height:52px}
 #card p{margin:10px 0 0}#card h3{font-size:18px;line-height:1.2;margin:0}
 #card.wide{width:min(100%,1040px)}
-.world{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:12px;margin-top:16px}
+.world{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:16px}
 .world section{border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .world .shut{filter:grayscale(.75);opacity:.6}
 .shelf{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center}.shelf img{width:58px;height:58px}
 .gems{display:grid;gap:2px;font-size:14px}.gems span{display:flex;align-items:center;gap:7px}.gems img{width:24px;height:24px}
-.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}#level.ref{font-size:19px}
 .lv button{min-height:44px;padding:0;border-radius:10px;background:var(--ink);box-shadow:none;font-size:16px}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:16px}
 .shop>div{background:#fff;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:15px;line-height:1.3}
@@ -46,7 +46,7 @@ button:disabled{background:#15282b2e;color:#15282bb0;box-shadow:none;cursor:defa
 #hint{position:fixed;left:28px;bottom:26px;width:190px;font-size:14px;pointer-events:none}
 #hint p{margin:5px 0}
 kbd{display:inline-block;font:700 13px/1 "Golos Text",system-ui,sans-serif;padding:5px 7px;border-radius:6px;background:var(--cream);color:var(--ink);box-shadow:0 2px 0 var(--ink)}
-#say{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);text-align:center;color:var(--cream);pointer-events:none;opacity:0;transition:opacity .25s;text-shadow:0 2px 0 #0008;width:min(90vw,440px)}
+#say{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);text-align:center;color:var(--cream);pointer-events:none;opacity:0;transition:opacity .25s;text-shadow:0 2px 0 #0008;width:min(90vw,440px,64vh)}
 #say.on{opacity:1}#say h2{font-size:36px}#say p{margin:8px 0 0;font-weight:700}
 #panel{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto}
 #panel[hidden]{display:none}
@@ -55,6 +55,10 @@ kbd{display:inline-block;font:700 13px/1 "Golos Text",system-ui,sans-serif;paddi
 #card>p{margin:10px 0 0}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;align-items:center;margin:18px 0 0}
 .keys span{white-space:nowrap}
+.verse{margin:14px 0 0;padding:14px 16px;border-radius:14px;background:#fff;border-left:5px solid #e0a92e}.verse q{quotes:none;font-weight:700;line-height:1.45}.verse a{color:inherit;display:block;margin-top:8px;font-size:14px}
+#lang{display:flex;gap:6px;justify-content:flex-end;margin:-10px -12px 6px 0}#lang button{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px;background:none;color:var(--ink);box-shadow:none}#lang button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.vv{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}.vv button{min-height:40px;padding:0 4px;border-radius:10px;background:#fff;color:var(--ink);box-shadow:none;font-size:13px;line-height:1.15}.vv button.ok{background:#e6b53a}.vv button:disabled{background:#fff6}
+.fine{font-size:13px;opacity:.8}.caps .bad{color:#4a2c5c}.caps .bad b,#bonus .bad{background:#5b3a6e;color:#fff}
 .shot{margin:16px 0 0;font-size:13px;line-height:1.35}.shot a{color:inherit}
 .caps{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:18px 0 0;padding:16px 0 0;border-top:2px solid #15282b22;font-size:14px;line-height:1.2}
 .caps div{display:flex;gap:9px;align-items:center}
@@ -67,8 +71,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 /* Узкий экран: счёт переезжает в полосу сверху */
 .narrow .hud{top:12px;gap:2px;width:auto}
 .narrow #left{left:16px}.narrow #right{right:16px}
-.narrow .hud h1,.narrow #hint,.narrow .rec,.narrow #bonus{display:none}
-.narrow .num{font-size:24px}.narrow #lives{margin-top:4px}
+.narrow #where,.narrow .hud h1,.narrow #hint,.narrow .rec,.narrow #bonus{display:none}
+.narrow .num{font-size:24px}.narrow #lives{margin-top:4px}.narrow #level.ref{font-family:inherit;font-weight:700;font-size:13px;line-height:1.2;letter-spacing:0;max-width:86px;white-space:normal}.narrow #say h2{font-size:27px}
 .narrow .hud{font-size:14px;line-height:1.2}
 .narrow .hud{flex-direction:row;gap:18px;align-items:flex-start}
 /* Полоса сокровищ под счётом */
@@ -82,29 +86,31 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="Игровое поле арканоида"></canvas>
+<canvas id="view" aria-label="Игровое поле / Game field"></canvas>
 <div class="hud" id="left">
-  <h1>Арканоид</h1>
-  <div>Счёт<div class="num" id="score">0</div></div>
-  <div>Караты<div class="num small" id="karat">0</div></div>
-  <div class="rec">Рекорд<div class="num small" id="best">0</div></div>
+  <h1 data-ru="Золотые листы" data-en="Golden Plates"></h1>
+  <div><span data-ru="Счёт" data-en="Score"></span><div class="num" id="score">0</div></div>
+  <div><span data-ru="Караты" data-en="Carats"></span><div class="num small" id="karat">0</div></div>
+  <div class="rec"><span data-ru="Рекорд" data-en="Best"></span><div class="num small" id="best">0</div></div>
 </div>
 <div class="hud" id="right">
-  <div><span id="where">Уровень</span><div class="num" id="level">1</div></div>
-  <div>Жизни<div id="lives"></div></div>
-  <div id="treasure">Сокровища<div id="loot"></div></div>
+  <div><span id="where"></span><div class="num" id="level">1</div></div>
+  <div><span data-ru="Жизни" data-en="Lives"></span><div id="lives"></div></div>
+  <div id="treasure"><span data-ru="Сокровища" data-en="Treasures"></span><div id="loot"></div></div>
   <div id="bonus"></div>
 </div>
 <div id="hint">
-  <p><kbd>←</kbd> <kbd>→</kbd> ракетка</p>
-  <p><kbd>Пробел</kbd> пуск, лазер</p>
-  <p><kbd>P</kbd> пауза <kbd>M</kbd> <span id="snd">звук</span></p>
+  <p><kbd>←</kbd> <kbd>→</kbd> <span data-ru="ракетка" data-en="paddle"></span></p>
+  <p><kbd data-ru="Пробел" data-en="Space"></kbd> <span data-ru="пуск, лазер" data-en="launch, laser"></span></p>
+  <p><kbd>P</kbd> <span data-ru="пауза" data-en="pause"></span> <kbd>M</kbd> <span id="snd"></span></p>
+  <p><kbd>L</kbd> <span data-ru="English" data-en="Русский"></span></p>
 </div>
 <div id="say" aria-live="polite"><h2></h2><p></p></div>
 <div id="panel">
   <div id="card">
-    <h2 id="ptitle">Арканоид</h2>
-    <div id="pbody"><p>Загружаю модели…</p></div>
+    <div id="lang" role="group" aria-label="Язык / Language"><button data-lang="0" lang="ru">Русский</button><button data-lang="1" lang="en">English</button></div>
+    <h2 id="ptitle">Золотые листы</h2>
+    <div id="pbody"><p>Загружаю модели… / Loading models…</p></div>
     <div class="row" id="pbtns"></div>
   </div>
 </div>

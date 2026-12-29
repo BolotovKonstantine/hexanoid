@@ -1,4 +1,0 @@
-# Пасхальное яйцо
-egg = revolve([(0, -0.7), (0.3, -0.62), (0.52, -0.35), (0.6, -0.05), (0.54, 0.28), (0.36, 0.58), (0.16, 0.74), (0, 0.78)], segs=30) | rot(-90, 0, 0) | smooth(50) | mat("blue", color=(0.10, 0.36, 0.78), metallic=0.15, roughness=0.12)
-trim = union([cyl(r, 0.08, segs=30, axis=y, at=(0, yy, 0)) for (r, yy) in [(0.615, 0), (0.47, 0.42), (0.47, -0.42)]]) | add(cone(0.34, 0.2, 0.16, segs=20) | rot(-90, 0, 0) | move(0, -0.76, 0)) | smooth(35) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
-pearls = union([sphere(0.08, segs=10, rings=6) | move(0.62*sin(pi*(i - 2)/5), 0.2, 0.55*cos(pi*(i - 2)/5)) for i in range(5)]) | smooth(60) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)

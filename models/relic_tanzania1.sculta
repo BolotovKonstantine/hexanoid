@@ -1,4 +1,0 @@
-# Щит масаи
-shield = cyl(0.6, 0.14, segs=36) | scale(0.95, 1.55, 1) | smooth(35) | mat("red", color=(0.86, 0.13, 0.10), metallic=0.05, roughness=0.2)
-center = cyl(0.26, 0.22, segs=28) | scale(0.8, 2.6, 1) | smooth(35) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
-marks = union([cyl(0.11, 0.2, segs=14, at=(s*0.38, y, 0)) for s in [-1, 1] for y in [-0.35, 0, 0.35]]) | add(box(0.09, 1.2, 0.3)) | smooth(35) | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.3)

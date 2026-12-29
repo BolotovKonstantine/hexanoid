@@ -1,5 +1,0 @@
-# Веер
-_a = [(0.95*cos(pi*(0.12 + 0.76*i/12)), 0.95*sin(pi*(0.12 + 0.76*i/12))) for i in range(13)]
-_b = [(0.36*cos(pi*(0.12 + 0.76*(12 - i)/12)), 0.36*sin(pi*(0.12 + 0.76*(12 - i)/12))) for i in range(13)]
-leaf = extrude2d(_a + _b, -0.05, 0.05) | move(0, -0.45, 0) | flat() | mat("red", color=(0.86, 0.13, 0.10), metallic=0.05, roughness=0.2)
-ribs = union([box(0.05, 0.94, 0.16, at=(0, 0.47, 0)) | rot(0, 0, -65 + i*130/6) | move(0, -0.45, 0) for i in range(7)]) | add(cyl(0.1, 0.22, segs=14, at=(0, -0.45, 0))) | flat() | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)

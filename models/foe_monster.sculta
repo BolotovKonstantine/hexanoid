@@ -1,0 +1,8 @@
+# Морское чудовище
+head = sphere(0.7, segs=20, rings=12) | scale(1, 1.15, 0.7) | smooth(50) | mat("sea", color=(0.06, 0.42, 0.58), metallic=0.05, roughness=0.15)
+jaw = sphere(0.45, segs=16, rings=10) | scale(1, 0.8, 0.7) | move(0, -0.7, 0.05) | smooth(50) | mat("sea", color=(0.06, 0.42, 0.58), metallic=0.05, roughness=0.15)
+teeth = union([cone(0.07, 0.01, 0.24, segs=6) | rot(90, 0, 0) | move(x, -1.08, 0.18) for x in [-0.28, -0.1, 0.1, 0.28]]) | flat() | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
+arms = union([tube([(0.5*s, 0.3, 0), (1.0*s, 0.6, 0), (1.2*s, 0.1, 0), (1.5*s, 0.3, 0)], r=0.12) | add(tube([(0.4*s, 0.6, 0), (0.6*s, 1.1, 0), (1.0*s, 1.15, 0), (1.0*s, 1.5, 0)], r=0.11)) for s in [-1, 1]]) | smooth(50) | mat("slate", color=(0.24, 0.29, 0.38), metallic=0.1, roughness=0.3)
+crest = union([cone(0.13, 0.01, 0.45, segs=6) | rot(-60, 0, 0) | move(0, y, 0.45) for y in [0.05, 0.4, 0.72]]) | flat() | mat("purple", color=(0.42, 0.16, 0.56), metallic=0.05, roughness=0.3)
+eyes = sphere(0.15, segs=14, rings=8) | move(-0.3, -0.25, 0.46) | add(sphere(0.15, segs=14, rings=8) | move(0.3, -0.25, 0.46)) | smooth(60) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+pupils = sphere(0.083, segs=10, rings=6) | move(-0.3, -0.25, 0.568) | add(sphere(0.083, segs=10, rings=6) | move(0.3, -0.25, 0.568)) | smooth(60) | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.25)

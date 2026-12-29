@@ -1,5 +1,5 @@
 'use strict';
-/* Арканоид. Координаты поля: x от -13 до 13, y от -17 (пропасть) до 15, z к зрителю. */
+/* Арканоид по Книге Мормона. Координаты поля: x от -13 до 13, y от -17 (пропасть) до 15, z к зрителю. */
 const $ = id => document.getElementById(id);
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOUCH = matchMedia('(pointer: coarse)').matches;
@@ -7,30 +7,55 @@ const W = 13, TOP = 15, LOST = -18, PY = -13.4, R = 0.42, COLS = 13, ROW0 = 12.5
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
 
+// Язык: тексты хранятся парами [русский, английский]
+const store = (k, v) => { try { return v === undefined ? localStorage.getItem('mormon.' + k) : localStorage.setItem('mormon.' + k, v); } catch { return null; } };
+let lang = ['ru', 'en'].indexOf(store('lang') || (/^(ru|uk|be|kk)/i.test(navigator.language) ? 'ru' : 'en'));
+if (lang < 0) lang = 0;
+const T = (ru, en) => lang ? en : ru;
+const tr = pair => pair[lang];
+
+// bad: вредный бонус, его лучше не ловить; time: сколько секунд действует
 const CAPS = {
-  E: { color: '#6fa8ff', name: 'Длинная ракетка', w: 20 },
-  S: { color: '#ffa04a', name: 'Медленный мяч', w: 18 },
-  C: { color: '#6fd68e', name: 'Липкая ракетка', w: 18 },
-  L: { color: '#ff7565', name: 'Лазер', w: 18 },
-  D: { color: '#6fdcf2', name: 'Три мяча', w: 20 },
-  P: { color: '#f3eadb', name: 'Ещё одна жизнь', w: 5 },
+  E: { color: '#6fa8ff', name: ['Длинная ракетка', 'Long paddle'], w: 20 },
+  S: { color: '#ffa04a', name: ['Медленный мяч', 'Slow ball'], w: 18 },
+  C: { color: '#6fd68e', name: ['Липкая ракетка', 'Sticky paddle'], w: 18 },
+  L: { color: '#ff7565', name: ['Лазер', 'Laser'], w: 18 },
+  D: { color: '#6fdcf2', name: ['Три мяча', 'Three balls'], w: 20 },
+  P: { color: '#f3eadb', name: ['Ещё одна жизнь', 'Extra life'], w: 5 },
+  N: { color: '#5b3a6e', name: ['Короткая ракетка', 'Short paddle'], w: 12, bad: true, time: 14 },
+  F: { color: '#5b3a6e', name: ['Быстрый мяч', 'Fast ball'], w: 12, bad: true, time: 9 },
+  R: { color: '#5b3a6e', name: ['Всё наоборот', 'Reversed controls'], w: 9, bad: true, time: 9 },
+  M: { color: '#5b3a6e', name: ['Тёмная мгла', 'Mist of darkness'], w: 10, bad: true, time: 10 },
 };
 
-const RELIC_K = 10, RELIC_AGAIN = 3, SET_K = 30; // караты за реликвию, за повторную и за полную коллекцию страны
-const RELICS = COUNTRIES.flatMap(c => c.relics.map((name, n) => ({ id: c.id + (n + 1), name })));
+const RELIC_K = 10, RELIC_AGAIN = 3, SET_K = 30; // караты за реликвию, за повторную и за полную коллекцию главы
+const WHOLE = LEVELS.filter(l => !l.verse).length;
 
-/* ---------- Прогресс, хранится в браузере ---------- */
-const hero = { k: 0, stones: {}, relics: [], sets: [], up: {}, done: [] };
-try { Object.assign(hero, JSON.parse(localStorage.getItem('arkanoid.hero') || '{}')); } catch {}
-const keep = () => { try { localStorage.setItem('arkanoid.hero', JSON.stringify(hero)); } catch {} };
+/* ---------- Прогресс, хранится в браузере ----------
+   done: пройденные уровни (ключи), cleared: пройденные главы, они остаются открытыми навсегда,
+   run: попытка пройти текущую главу. Кончились жизни: глава начинается с первого уровня. */
+const hero = { k: 0, stones: {}, relics: [], sets: [], up: {}, done: [], cleared: [], run: null };
+try { Object.assign(hero, JSON.parse(store('hero') || '{}')); } catch {}
+// Страницу закрыли на последней жизни: это тоже проигрыш
+if (hero.run && hero.run.lives < 1) { const lost = CHAPTERS.find(c => c.id === hero.run.ch); hero.done = hero.done.filter(k => !lost?.levels.some((_, n) => k === lost.id + (n + 1))); hero.run = null; }
+const keep = () => store('hero', JSON.stringify(hero));
 const up = id => hero.up[id] || 0;
-const OPEN_ALL = location.hash === '#all'; // для проверки: открыть все страны
-const isDone = i => hero.done.includes(i);
-// Уровни страны открываются по очереди, новая страна после первого пройденного уровня предыдущей
-const isOpen = i => OPEN_ALL || i === 0 || (i % 3 ? isDone(i - 1) : [1, 2, 3].some(d => isDone(i - d)));
-const nextLevel = () => { const i = LEVELS.findIndex((_, i) => isOpen(i) && !isDone(i)); return i < 0 ? 0 : i; };
-const karat = n => `${nf.format(n)} ${n % 10 === 1 && n % 100 !== 11 ? 'карат' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'карата' : 'карат'}`;
-const nf = new Intl.NumberFormat('ru-RU');
+const OPEN_ALL = location.hash === '#all'; // для проверки: открыть все главы
+const isDone = i => hero.done.includes(LEVELS[i].key);
+const isCleared = ci => hero.cleared.includes(CHAPTERS[ci].id);
+const chapterOpen = ci => OPEN_ALL || ci === 0 || isCleared(ci) || isCleared(ci - 1);
+// Уровни главы идут по порядку, стихи открыты вместе с главой, следующую главу открывают три основных уровня
+const isOpen = i => { const l = LEVELS[i]; return chapterOpen(l.chapter) && (OPEN_ALL || l.verse || l.n === 0 || isCleared(l.chapter) || isDone(i - 1)); };
+const versesOf = ci => LEVELS.flatMap((l, i) => l.verse && l.chapter === ci ? [i] : []);
+function nextLevel() {
+  const main = LEVELS.findIndex((l, i) => !l.verse && !isCleared(l.chapter) && isOpen(i) && !isDone(i));
+  if (main >= 0) return main;
+  const v = LEVELS.findIndex((l, i) => l.verse && !isDone(i));
+  return v < 0 ? 0 : v;
+}
+const count = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? few : many;
+const num = n => n.toLocaleString(T('ru-RU', 'en-US'));
+const karat = n => `${num(n)} ${lang ? (n === 1 ? 'carat' : 'carats') : count(n, 'карат', 'карата', 'карат')}`;
 
 /* ---------- Сцена ---------- */
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -115,11 +140,11 @@ function make(name, color) {
 }
 
 // Камни: одна модель на огранку, материал свой у каждого камня
-const stoneMat = COUNTRIES.map(c => c.stones.map(d => new THREE.MeshPhysicalMaterial({
+const stoneMat = CHAPTERS.map(c => c.stones.map(d => new THREE.MeshPhysicalMaterial({
   color: d.color, emissive: d.glow, metalness: 0.08, roughness: ['cab', 'pearl', 'band'].includes(d.cut) ? 0.16 : 0.04, envMapIntensity: 1.6,
   ...(d.iri && { iridescence: 1, iridescenceIOR: 1.7, iridescenceThicknessRange: [180, 420] }) })));
 function makeStone(ci, n) {
-  const m = new THREE.Mesh(kit['cut_' + COUNTRIES[ci].stones[n].cut][0].g, stoneMat[ci][n]);
+  const m = new THREE.Mesh(kit['cut_' + CHAPTERS[ci].stones[n].cut][0].g, stoneMat[ci][n]);
   m.castShadow = true; return m;
 }
 // Картинки для интерфейса снимаем с тех же моделей
@@ -130,8 +155,8 @@ const icons = {};
   cam.position.z = 8;
   renderer.setPixelRatio(1); renderer.setSize(96, 96, false); renderer.setClearColor(0, 0);
   const snap = (id, o) => { o.rotation.x = -0.25; s.add(o); renderer.render(s, cam); icons[id] = renderer.domElement.toDataURL(); s.remove(o); };
-  COUNTRIES.forEach((c, ci) => c.stones.forEach((_, n) => { const o = new THREE.Group(), m = makeStone(ci, n); m.scale.setScalar(1.7); o.add(m); snap(c.id + 's' + n, o); }));
-  for (const q of RELICS) snap(q.id, make('relic_' + q.id));
+  CHAPTERS.forEach((c, ci) => c.stones.forEach((_, n) => { const o = new THREE.Group(), m = makeStone(ci, n); m.scale.setScalar(1.7); o.add(m); snap(c.id + 's' + n, o); }));
+  for (const { relic } of LEVELS) if (icons[relic.model]) icons[relic.id] = icons[relic.model]; else { snap(relic.model, make('relic_' + relic.model)); icons[relic.id] = icons[relic.model]; }
   renderer.setPixelRatio(ratio);
 }
 
@@ -145,13 +170,13 @@ const net = make('net'); net.position.set(0, -15.9, 0); scene.add(net);
 for (const [n, c, x, y, r] of [['gold', 0, 19.4, -15.4, -0.4], ['brick', '#f0709f', 22, -12.8, 0.9], ['ball', 0, 20.6, -10.6, 0], ['steel', 0, 18.4, -11.6, 0.3]]) {
   const o = make(n, c); o.position.set(x, y, n === 'ball' ? -1.5 : -1.95); o.rotation.z = r; o.scale.setScalar(1.15); scene.add(o);
 }
-// Символ страны и её камни на столе; цвета стола, плитки и труб
+// Символ главы и её камни на столе; цвета стола, плитки и труб
 const decor = new THREE.Group(); scene.add(decor);
-let country = -1;
+let chapter = -1;
 const tableGoal = new THREE.Color();
 function visit(ci) {
-  if (ci === country) return;
-  const c = COUNTRIES[ci], first = country < 0; country = ci;
+  if (ci === chapter) return;
+  const c = CHAPTERS[ci], first = chapter < 0; chapter = ci;
   decor.clear();
   const l = make('land_' + c.id); l.position.set(-21.6, -7.6, -0.4); l.rotation.x = -1.0; l.scale.setScalar(0.94); decor.add(l);
   [[19.2, -3.4, 0.3], [22.2, -4.6, -0.4], [20.4, -6.6, 0.9]].forEach(([x, y, a], n) => {
@@ -165,12 +190,12 @@ const M = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion
 // Поле: фотография места под стеклом. По снимку от ударов расходятся волны, кадры уровней плавно сменяют друг друга
 const WAVES = 7, FW = 27, FH = 33, FY = -0.7, blank = new THREE.DataTexture(new Uint8Array([30, 34, 40, 255]), 1, 1);
 blank.colorSpace = THREE.SRGBColorSpace; blank.needsUpdate = true;
-const shot = { shotNow: { value: blank }, shotWas: { value: blank }, shotMix: { value: 1 }, waves: { value: Array.from({ length: WAVES }, () => new THREE.Vector4(0, 0, 9, 0)) } };
+const shot = { shotNow: { value: blank }, shotWas: { value: blank }, shotMix: { value: 1 }, fog: { value: 0 }, waves: { value: Array.from({ length: WAVES }, () => new THREE.Vector4(0, 0, 9, 0)) } };
 const floorMat = new THREE.MeshLambertMaterial();
 floorMat.defines = { USE_UV: '' };
 floorMat.onBeforeCompile = s => {
   Object.assign(s.uniforms, shot);
-  s.fragmentShader = `uniform sampler2D shotNow, shotWas; uniform float shotMix; uniform vec4 waves[${WAVES}];
+  s.fragmentShader = `uniform sampler2D shotNow, shotWas; uniform float shotMix, fog; uniform vec4 waves[${WAVES}];
 ` + s.fragmentShader.replace('#include <map_fragment>', `
     const vec2 size = vec2(${FW}.0, ${FH}.0);
     vec2 at = (vUv - 0.5) * size, bend = vec2(0.0); float glow = 0.0;
@@ -185,15 +210,20 @@ floorMat.onBeforeCompile = s => {
     pic *= 1.0 + (fract(sin(dot(floor(vUv * size * 40.0), vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.09;
     vec2 edge = abs(vUv - 0.5) * 2.0;
     pic *= 1.0 - 0.32 * smoothstep(0.55, 1.05, max(edge.x, edge.y));
-    diffuseColor.rgb = pic * 1.22 * max(0.0, 1.0 + glow);`);
+    diffuseColor.rgb = pic * 1.22 * max(0.0, 1.0 + glow) * (1.0 - fog * 0.5);`);
 };
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(FW, FH), floorMat);
 floor.position.set(0, FY, -0.66); floor.receiveShadow = true; scene.add(floor);
 const loader = new THREE.TextureLoader(), prints = {};
 let shown = -1;
-const develop = i => prints[i] ??= new Promise((ok, no) => loader.load(PHOTOS[i].src, t => {
+// Снимки лежат в отдельных файлах photos/data/, файл сам кладёт картинку в PRINTS
+const fetchPrint = key => new Promise((ok, no) => {
+  if (PRINTS[key]) return ok(PRINTS[key]);
+  const s = document.createElement('script'); s.src = `photos/data/${key}.js`; s.onload = () => { s.remove(); ok(PRINTS[key]); }; s.onerror = no; document.head.append(s);
+});
+const develop = i => prints[i] ??= fetchPrint(LEVELS[i].key).then(src => new Promise((ok, no) => loader.load(src, t => {
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); renderer.initTexture(t); ok(t);
-}, undefined, no));
+}, undefined, no)));
 function lay(i) {
   if (i === shown) return;
   shown = i;
@@ -202,14 +232,70 @@ function lay(i) {
     shot.shotWas.value = shot.shotNow.value; shot.shotNow.value = t; shot.shotMix.value = 0;
     // В памяти держим только соседние снимки
     for (const k in prints) if (Math.abs(k - i) > 1) { const old = prints[k]; delete prints[k]; old.then(o => o !== shot.shotWas.value && o.dispose()); }
-    if (PHOTOS[i + 1]) develop(i + 1);
+    if (LEVELS[i + 1]) develop(i + 1).catch(() => { delete prints[i + 1]; });
   }).catch(() => { delete prints[i]; if (shown === i) shown = -1; });
 }
+// Стих на поле: слова проступают по мере того, как разбиваются блоки, ещё по слову дают сбитые противники.
+// Точка в конце считается отдельным словом. Когда она открыта, стих виден целиком и начинается сбор сокровищ
+const PACE = 0.9; // стих открывается целиком, когда разбито столько блоков, даже если противников не сбивали
+const wordsOf = l => [...l[T('ru', 'en')].replace(/\.$/, '').split(' '), '.'];
+const openWords = n => Math.min(n, Math.floor(n * (1 - bricks.filter(b => !b.solid).length / (G.total || 1)) / PACE + 1e-6) + G.words);
+const verseOpen = () => { const n = wordsOf(LEVELS[G.level]).length; return openWords(n) >= n; };
+const page = document.createElement('canvas'), ink = page.getContext('2d'), pageTex = new THREE.CanvasTexture(page);
+page.width = 1380; page.height = 580; pageTex.colorSpace = THREE.SRGBColorSpace;
+const leafMesh = new THREE.Mesh(new THREE.PlaneGeometry(23, 23 * page.height / page.width), new THREE.MeshBasicMaterial({ map: pageTex, transparent: true, depthWrite: false, opacity: 0.92 }));
+leafMesh.position.set(0, -6.5, -0.62); scene.add(leafMesh);
+let written = '';
+function writeVerse(force) {
+  const l = LEVELS[G.level], words = wordsOf(l), fin = G.state === 'finale' || G.state === 'clear' || (G.state === 'pause' && before === 'finale');
+  const open = G.demo ? 0 : fin ? words.length : openWords(words.length), wait = fin && G.state !== 'clear' ? treasureLeft() ? Math.max(1, Math.ceil(LOOT_T - G.t)) : G.t > READ_T ? -1 : 0 : 0, id = [l.key, lang, open, G.demo, wait].join();
+  if (id === written && !force) return;
+  written = id; leafMesh.visible = !G.demo;
+  const font = s => `700 ${s}px "Golos Text", system-ui, sans-serif`, W0 = page.width - 40;
+  let size = 76, lines = [];
+  for (; size > 26; size -= 2) {
+    ink.font = font(size); lines = [[]]; let x = 0; const gap = ink.measureText(' ').width;
+    words.forEach((w, i) => { const m = ink.measureText(w).width; if (w === '.' && i === words.length - 1) { lines.at(-1).push([i, w, x - gap, m]); return; } if (x + m > W0) { lines.push([]); x = 0; } lines.at(-1).push([i, w, x, m]); x += m + gap; });
+    if ((lines.length + 1) * size * 1.32 < page.height - 20) break;
+  }
+  ink.clearRect(0, 0, page.width, page.height); ink.textBaseline = 'alphabetic';
+  const h = size * 1.32; let y = (page.height - h * (lines.length + 1)) / 2 + size;
+  for (const row of lines) {
+    const last = row.at(-1), dx = (page.width - last[2] - last[3]) / 2;
+    for (const [i, w, x, m] of row) {
+      if (i < open) { ink.shadowColor = '#000c'; ink.shadowBlur = 10; ink.shadowOffsetY = 3; ink.fillStyle = i === open - 1 && open < words.length ? '#ffd774' : '#fff3d2'; ink.fillText(w, dx + x, y); }
+      else { ink.shadowColor = '#0006'; ink.shadowBlur = 4; ink.shadowOffsetY = 1; ink.fillStyle = '#fff3d255'; ink.fillRect(dx + x + 2, y - 2, Math.max(4, m - 4), 4); }
+    }
+    y += h;
+  }
+  ink.shadowBlur = 6; ink.fillStyle = '#ffd774'; ink.font = font(Math.max(34, size * 0.62)); ink.textAlign = 'center'; ink.fillText(tr(l.at) + (wait > 0 ? `. ${T('Ловите сокровища', 'Catch the treasures')}: ${wait}` : wait ? `. ${TOUCH ? T('Дальше: коснитесь экрана', 'Next: tap the screen') : T('Дальше: пробел', 'Next: press Space')}` : ''), page.width / 2, y); ink.textAlign = 'left';
+  pageTex.needsUpdate = true;
+}
+document.fonts?.ready.then(() => writeVerse(true));
+// Тёмная мгла: тёмные клубы над полем, видно только вокруг мячей и у ракетки
+const mist = new THREE.Mesh(new THREE.PlaneGeometry(FW, FH), new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, depthTest: false, uniforms: { fog: shot.fog, time: { value: 0 }, eyes: { value: [0, 1, 2].map(() => new THREE.Vector2(0, -99)) } },
+  vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `varying vec2 p; uniform float fog, time; uniform vec2 eyes[3];
+    float h(vec2 v){ return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453); }
+    float n(vec2 v){ vec2 i = floor(v), f = fract(v); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+    void main(){
+      vec2 q = p * 0.22 + vec2(time * 0.25, 0.0);
+      float c = n(q) * 0.55 + n(q * 2.1 - time * 0.2) * 0.3 + n(q * 4.3) * 0.15, a = 0.8 + 0.2 * smoothstep(0.3, 0.7, c);
+      for (int i = 0; i < 3; i++) a *= smoothstep(2.2, 6.0 + c, distance(p, eyes[i]));
+      a *= smoothstep(${(PY - FY + 1.5).toFixed(1)}, ${(PY - FY + 7).toFixed(1)}, p.y + c * 2.0);
+      gl_FragColor = vec4(mix(vec3(0.05, 0.04, 0.08), vec3(0.24, 0.2, 0.32), c * c), a * fog);
+    }` }));
+mist.position.set(0, FY, 1.2); mist.renderOrder = 5; mist.visible = false; scene.add(mist);
 const waves = [];
 const wave = (x, y, a = 1) => { if (!CALM) { waves.push({ x, y, a, t: 0 }); if (waves.length > WAVES) waves.shift(); } };
 function drawFloor(dt) {
   table.material.color.lerp(tableGoal, 1 - Math.exp(-dt * 3));
   shot.shotMix.value = Math.min(1, shot.shotMix.value + dt * 1.4);
+  shot.fog.value += ((G.curse === 'M' ? 1 : 0) - shot.fog.value) * (1 - Math.exp(-dt * 4));
+  const talk = $('say').classList.contains('on'); leafMesh.material.opacity += ((talk ? 0.1 : 0.92) - leafMesh.material.opacity) * (1 - Math.exp(-dt * 8)); // надпись не спорит со стихом
+  mist.visible = shot.fog.value > 0.01; mist.material.uniforms.time.value += dt;
+  mist.material.uniforms.eyes.value.forEach((v, i) => balls[i] ? v.set(balls[i].x, balls[i].y - FY) : v.set(0, -99));
   for (const w of waves) w.t += dt;
   while (waves[0] && waves[0].t > 1.6) waves.shift();
   shot.waves.value.forEach((v, i) => { const w = waves[i]; if (w) v.set(w.x, w.y - FY, w.t, w.a); else v.set(0, 0, 9, 0); });
@@ -245,6 +331,7 @@ function drawShards(dt) {
 }
 const TR = 14, trail = new THREE.InstancedMesh(new THREE.SphereGeometry(R, 12, 8), new THREE.MeshBasicMaterial({ color: '#fff3c9', transparent: true, opacity: 0.16, depthWrite: false }), TR * 3);
 trail.frustumCulled = false; scene.add(trail);
+const markGeo = new THREE.RingGeometry(1.05, 1.4, 28), markMat = new THREE.MeshBasicMaterial({ color: '#ff3b24', transparent: true, opacity: 0.85, depthWrite: false });
 const boltGeo = new THREE.CapsuleGeometry(0.1, 0.9, 4, 10), boltMat = new THREE.MeshBasicMaterial({ color: '#fff1a8' });
 
 /* ---------- Ракетка ---------- */
@@ -260,7 +347,7 @@ function drawPaddle() {
   const armed = G.power === 'L';
   gR.visible = gL.visible = armed;
   gR.position.set(h - 0.35, 0.35, 0.66); gL.position.set(-h + 0.35, 0.35, 0.66);
-  glow.emissive.set(G.power ? CAPS[G.power].color : '#37e6cf'); glow.color.copy(glow.emissive);
+  glow.emissive.set(G.curse ? '#a03cff' : G.power ? CAPS[G.power].color : '#37e6cf'); glow.color.copy(glow.emissive);
 }
 
 /* ---------- Звук ---------- */
@@ -276,31 +363,37 @@ const tune = (notes, step = 0.1, type = 'triangle') => notes.forEach((f, i) => f
 function wakeAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch { ac = null; } }
 
 /* ---------- Состояние ---------- */
-const G = { state: 'title', demo: true, level: 0, score: 0, lives: 3, best: 0, nextLife: 20000, slots: [], relic: null, relicGot: false, net: 0, won: 0, power: null, t: 0, dry: 0, foe: 12, shake: 0 };
-try { G.best = +localStorage.getItem('arkanoid.best') || 0; } catch {}
+const G = { state: 'title', demo: true, level: 0, score: 0, lives: 3, best: 0, nextLife: 20000, slots: [], total: 0, curse: null, curseT: 0, relic: null, relicGot: false, net: 0, won: 0, power: null, t: 0, dry: 0, foe: 12, shake: 0 };
+G.best = +store('best') || 0;
 let grid = [], bricks = [], balls = [], drops = [], bolts = [], foes = [], loot = [];
 const keys = {};
 
 const drop3 = list => { list.forEach(o => scene.remove(o.mesh)); list.length = 0; };
-function clearField() { [balls, drops, bolts, foes, loot].forEach(drop3); }
+function clearField() { drop3(husks); [...foes].forEach(dropFoe); [balls, drops, bolts, loot].forEach(drop3); }
 function setPower(p) {
   if (G.power === 'C' && p !== 'C') balls.forEach(b => b.stuck && G.state === 'play' && launch(b));
-  G.power = p; pad.goal = (p === 'E' ? 7.6 : 5) * (1 + up('width') * 0.1); hud();
+  G.power = p; pad.goal = (p === 'E' ? 7.6 : G.curse === 'N' ? 3.1 : 5) * (1 + up('width') * 0.1); hud();
+}
+// Вредный бонус действует недолго, полезный бонус снимает его сразу
+function setCurse(k) {
+  G.curse = k; G.curseT = k ? CAPS[k].time : 0; setPower(k ? null : G.power);
 }
 function loadLevel(i, saved, treasure) {
-  drop3(bricks); clearField();
-  G.level = i; G.dry = 0; G.foe = 12; G.won = 0; G.net = up('net');
-  visit(LEVELS[i].country); lay(i);
+  drop3(bricks); drop3(husks); clearField();
+  G.level = i; G.dry = 0; G.foe = 12; G.won = 0; G.words = 0; G.net = up('net');
+  visit(LEVELS[i].chapter); lay(i);
   grid = LEVELS[i].map.map(() => Array(COLS).fill(null));
   LEVELS[i].map.forEach((row, r) => [...row].forEach((ch, c) => {
-    const def = BRICKS[ch], hp = saved ? saved[r * COLS + c] : ch === 'S' ? (i < 12 ? 2 : 3) : 1;
+    const def = BRICKS[ch], hp = saved ? saved[r * COLS + c] : ch === 'S' ? (LEVELS[i].hard < 12 ? 2 : 3) : 1;
     if (!def || !hp) return;
     const mesh = make(def.model || 'brick', def.color), x = (c - 6) * 2, y = ROW0 - r;
     mesh.position.set(x, y, -0.5); scene.add(mesh);
     const b = { r, c, x, y, ch, def, hp, solid: ch === 'X', mesh, hit: 0, drop: CALM ? 1 : -r * 0.05 - c * 0.018 };
     grid[r][c] = b; bricks.push(b);
   }));
-  hideTreasure(saved && treasure);
+  G.total = saved ? LEVELS[i].map.join('').replace(/[.X]/g, '').length : bricks.filter(b => !b.solid).length;
+  if (treasure) G.words = treasure.words || 0;
+  hideTreasure(saved && treasure); writeVerse();
 }
 const plain = b => !b.def.model && b.gem === undefined;
 const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -312,7 +405,7 @@ function hideTreasure(old) {
     G.relic = old.relic ? at(...old.relic) : null;
     return;
   }
-  for (let n = 0; n < 5 + LEVELS[G.level].n + up('digger'); n++) {
+  for (let n = 0; n < 5 + (LEVELS[G.level].verse ? 1 : LEVELS[G.level].n) + up('digger'); n++) {
     const b = pick(bricks.filter(plain)); if (!b) break;
     const x = Math.random();
     G.slots.push({ k: x < 0.52 ? 0 : x < 0.83 ? 1 : 2, got: null });
@@ -322,7 +415,7 @@ function hideTreasure(old) {
 }
 function setGem(b, n) {
   b.gem = n;
-  const o = make('setting'), g = makeStone(country, G.slots[n].k);
+  const o = make('setting'), g = makeStone(chapter, G.slots[n].k);
   o.position.z = 0.74; g.position.z = 0.96; g.scale.setScalar(0.86); b.mesh.add(o, g);
 }
 // Реликвия прячется в обычном блоке без камня. Возвращает false, если прятать уже негде
@@ -332,34 +425,39 @@ function addBall(x, y, vx, vy, stuck) {
   const b = { x, y, vx, vy, mesh, stuck: !!stuck, off: 0, hold: 0, past: [] };
   balls.push(b); return b;
 }
-const baseSpeed = () => 15 + G.level * 0.18, topSpeed = () => 22.5 + G.level * 0.12;
+const baseSpeed = () => 15 + LEVELS[G.level].hard * 0.18, topSpeed = () => 22.5 + LEVELS[G.level].hard * 0.12;
 function serve() {
   clearTimeout(toastT);
-  clearField(); setPower(null); pad.x = 0; pad.v = 0; pad.w = pad.goal;
+  clearField(); G.curse = null; setPower(null); pad.x = 0; pad.v = 0; pad.w = pad.goal;
   G.speed = baseSpeed();
   const b = addBall(0, PY + 1, 0, 0, true); b.off = 0.5;
   G.state = 'ready'; G.t = 0;
-  if (!G.demo) say(LEVELS[G.level].name, `${COUNTRIES[country].name}. ${TOUCH ? 'Коснитесь экрана' : 'Пробел, чтобы запустить мяч'}`);
+  if (!G.demo) invite();
 }
 function aim(b, off) {
   const a = clamp(off / (pad.w / 2 + R), -1, 1) * 1.08;
   b.vx = Math.sin(a) * G.speed; b.vy = Math.cos(a) * G.speed;
 }
 function launch(b) { b.stuck = false; aim(b, b.off); tone(420, 0.1, 'triangle', 0.12, 640); }
-// Новая экспедиция с выбранного уровня
+const invite = () => say(tr(LEVELS[G.level].name), `${tr(CHAPTERS[chapter].name)}. ${TOUCH ? T('Коснитесь экрана', 'Tap the screen') : T('Пробел, чтобы запустить мяч', 'Press Space to launch')}`);
+// Попытка главы хранит жизни и счёт. У стихов и у пройденных глав свои жизни, на попытку они не влияют
+const inRun = () => !G.demo && !LEVELS[G.level].verse && !isCleared(LEVELS[G.level].chapter);
+function saveRun() { if (inRun()) { hero.run = { ch: CHAPTERS[LEVELS[G.level].chapter].id, lives: G.lives, score: G.score }; keep(); } }
 function newGame(i = nextLevel()) {
-  Object.assign(G, { demo: false, score: 0, lives: 3 + up('life'), nextLife: 20000 });
+  const l = LEVELS[i], run = !l.verse && !isCleared(l.chapter) && hero.run?.ch === CHAPTERS[l.chapter].id && hero.run.lives > 0 ? hero.run : null;
+  Object.assign(G, { demo: false, score: run ? run.score : 0, lives: run ? run.lives : 3 + up('life'), nextLife: 20000 });
+  while (G.nextLife <= G.score) G.nextLife += 60000;
   enter(i);
 }
 function enter(i) {
-  paddle.visible = true; hidePanel(); loadLevel(i); serve(); hud();
-  const s = COUNTRIES[country].scale; tune([0, 2, 4, 2, 5, 4].map(n => 392 * 2 ** (((s[n % s.length]) + 12 * Math.floor(n / s.length)) / 12)), 0.11);
+  paddle.visible = true; hidePanel(); loadLevel(i); serve(); saveRun(); hud();
+  const s = CHAPTERS[chapter].scale; tune([0, 2, 4, 2, 5, 4].map(n => 392 * 2 ** (((s[n % s.length]) + 12 * Math.floor(n / s.length)) / 12)), 0.11);
 }
 function points(n) {
   if (G.demo) return;
   G.score += n;
   if (G.score >= G.nextLife) { G.nextLife += 60000; G.lives++; tune([784, 988, 1175], 0.07); }
-  if (G.score > G.best) { G.best = G.score; try { localStorage.setItem('arkanoid.best', G.best); } catch {} }
+  if (G.score > G.best) { G.best = G.score; store('best', G.best); }
   hud();
 }
 
@@ -369,42 +467,42 @@ function hitBrick(b, laser) {
   if (b.solid) { G.dry += 0.25; return tone(1500, 0.12, 'sine', 0.06, 1300); }
   G.dry = 0;
   if (--b.hp > 0) return tone(1050, 0.1, 'sine', 0.09, 900);
-  grid[b.r][b.c] = null; bricks.splice(bricks.indexOf(b), 1); scene.remove(b.mesh);
+  grid[b.r][b.c] = null; bricks.splice(bricks.indexOf(b), 1); scene.remove(b.mesh); writeVerse();
   burst(b.x, b.y, b.def.color);
   // Высота ноты зависит от ряда, лад от страны
-  { const s = COUNTRIES[country].scale, n = LEVELS[G.level].map.length - 1 - b.r; tone(294 * 2 ** ((s[n % s.length] + 12 * Math.floor(n / s.length)) / 12), 0.16, 'triangle', 0.14); }
+  { const s = CHAPTERS[chapter].scale, n = LEVELS[G.level].map.length - 1 - b.r; tone(294 * 2 ** ((s[n % s.length] + 12 * Math.floor(n / s.length)) / 12), 0.16, 'triangle', 0.14); }
   if (b.gem !== undefined) dropLoot(b, b.gem);
   if (b === G.relic) { G.relic = null; dropLoot(b); tune([659, 831, 988, 1319], 0.08, 'sine'); }
   else if (G.relic && Math.max(Math.abs(G.relic.r - b.r), Math.abs(G.relic.c - b.c)) <= 2 + up('compass')) hint(G.relic);
-  points(b.ch === 'S' ? 50 * (G.level + 1) : b.def.pts);
-  if (!laser) G.speed = Math.min(G.speed + 0.1, topSpeed());
-  if (b.ch !== 'S' && !drops.length && balls.length === 1 && Math.random() < 0.2) dropCap(b.x, b.y);
-  if (!bricks.some(q => !q.solid)) levelDone();
+  points(b.ch === 'S' ? 50 * (LEVELS[G.level].hard + 1) : b.def.pts);
+  if (!laser && G.curse !== 'F') G.speed = Math.min(G.speed + 0.1, topSpeed());
+  if (b.ch !== 'S' && !drops.length && balls.length === 1 && Math.random() < 0.24) dropCap(b.x, b.y);
+  if (verseOpen()) finale();
 }
 // «Горячо»: блок с реликвией вздрагивает и искрит, когда рядом разбили соседа
 function hint(b) { b.hit = 1.6; burst(b.x, b.y, '#fff0a0', 7, 0.7); tone(1760, 0.25, 'sine', 0.05, 2300, 0.08); }
 function dropLoot(b, slot) {
-  const relic = slot === undefined, mesh = relic ? make('relic_' + RELICS[G.level].id) : makeStone(country, G.slots[slot].k); mesh.scale.setScalar(relic ? 1.35 : 1.5); scene.add(mesh);
+  const relic = slot === undefined, mesh = relic ? make('relic_' + LEVELS[G.level].relic.model) : makeStone(chapter, G.slots[slot].k); mesh.scale.setScalar(relic ? 1.35 : 1.5); scene.add(mesh);
   loot.push({ x: clamp(b.x, -11.8, 11.8), y: b.y, vy: 5, relic, slot, mesh, t: rnd(0, 6) });
-  if (relic) { burst(b.x, b.y, '#ffd34d', 24, 1); wave(b.x, b.y, 2); toast(RELICS[G.level].name, 'Реликвия! Ловите её'); }
+  if (relic) { burst(b.x, b.y, '#ffd34d', 24, 1); wave(b.x, b.y, 2); toast(tr(LEVELS[G.level].relic.name), T('Реликвия! Ловите её', 'A relic! Catch it')); }
 }
 function grab(l) {
   scene.remove(l.mesh); loot.splice(loot.indexOf(l), 1);
-  const c = COUNTRIES[country];
+  const c = CHAPTERS[chapter];
   if (l.relic) {
-    const id = RELICS[G.level].id, fresh = !hero.relics.includes(id);
+    const id = LEVELS[G.level].relic.id, fresh = !hero.relics.includes(id);
     G.relicGot = true; points(5000); burst(l.x, l.y, '#ffd34d', 24, 1); wave(l.x, PY, 2);
     if (!G.demo && fresh) hero.relics.push(id);
     earn(fresh ? RELIC_K : RELIC_AGAIN);
-    toast(RELICS[G.level].name, `Реликвия найдена, плюс ${karat(fresh ? RELIC_K : RELIC_AGAIN)}`); tune([523, 659, 784, 1047, 1319], 0.08);
+    toast(tr(LEVELS[G.level].relic.name), `${T('Реликвия найдена, плюс', 'Relic found, plus')} ${karat(fresh ? RELIC_K : RELIC_AGAIN)}`); tune([523, 659, 784, 1047, 1319], 0.08);
   } else {
     const s = G.slots[l.slot], g = c.stones[s.k], id = c.id + s.k; s.got = true;
     if (!G.demo) hero.stones[id] = (hero.stones[id] || 0) + 1;
     points(g.k * 400); earn(g.k); burst(l.x, l.y, g.color, 12, 0.6); wave(l.x, PY, 1); tune([988, 1319, 1568], 0.05, 'sine');
   }
-  // Полная коллекция страны: три реликвии и все три камня
-  if (!G.demo && !hero.sets.includes(c.id) && c.relics.every((_, n) => hero.relics.includes(c.id + (n + 1))) && c.stones.every((_, n) => hero.stones[c.id + n])) {
-    hero.sets.push(c.id); earn(SET_K); toast(`${c.name}: коллекция собрана`, `Плюс ${karat(SET_K)}`); tune([784, 988, 1175, 1568, 1976], 0.09);
+  // Полная коллекция главы: три реликвии и все три камня
+  if (!G.demo && !hero.sets.includes(c.id) && c.levels.every((_, n) => hero.relics.includes(c.id + (n + 1))) && c.stones.every((_, n) => hero.stones[c.id + n])) {
+    hero.sets.push(c.id); earn(SET_K); toast(`${tr(c.name)}: ${T('коллекция собрана', 'collection complete')}`, `${T('Плюс', 'Plus')} ${karat(SET_K)}`); tune([784, 988, 1175, 1568, 1976], 0.09);
   }
   hud();
 }
@@ -412,13 +510,13 @@ function earn(n) { if (!G.demo) { hero.k += n; G.won += n; keep(); } }
 function missLoot(l) {
   scene.remove(l.mesh); loot.splice(loot.indexOf(l), 1);
   if (!l.relic) G.slots[l.slot].got = false;
-  else if (hideRelic()) toast('Упущена', 'Реликвия спряталась в другом блоке');
+  else if (G.state !== 'finale' && hideRelic()) toast(T('Упущена', 'Missed'), T('Реликвия спряталась в другом блоке', 'The relic hid in another block'));
   tone(220, 0.25, 'sine', 0.08, 110); hud();
 }
 function dropCap(x, y, forced) {
   let k = forced;
   if (!k) {
-    const pool = Object.keys(CAPS).filter(c => c !== G.power);
+    const pool = Object.keys(CAPS).filter(c => c !== G.power && !(CAPS[c].bad && G.curse));
     let s = Math.random() * pool.reduce((a, c) => a + CAPS[c].w, 0);
     k = pool.find(c => (s -= CAPS[c].w) < 0) || 'S';
   }
@@ -426,6 +524,12 @@ function dropCap(x, y, forced) {
   drops.push({ x: clamp(x, -11.8, 11.8), y, k, mesh, t: 0 });
 }
 function take(k) {
+  if (CAPS[k].bad) {
+    wave(pad.x, PY, 1.8); burst(pad.x, PY, '#5b3a6e', 18, 1.4); tone(300, 0.5, 'sawtooth', 0.07, 90); setCurse(k);
+    if (k === 'F') G.speed = Math.min(G.speed * 1.45, topSpeed() * 1.15);
+    return toast(tr(CAPS[k].name), T('Не ловите тёмные капсулы', 'Avoid the dark capsules'));
+  }
+  if (G.curse) setCurse(null);
   points(1000); wave(pad.x, PY, 1.4); tune([523, 659, 880], 0.06);
   if (k === 'P') { if (!G.demo) G.lives++; return hud(); }
   setPower(k === 'D' || k === 'S' ? null : k);
@@ -439,10 +543,16 @@ function take(k) {
     }
   }
 }
-function killFoe(f) {
-  burst(f.x, f.y, '#fbb81f', 16, 0.5); wave(f.x, f.y, 1); scene.remove(f.mesh); foes.splice(foes.indexOf(f), 1);
-  points(100); tone(700, 0.2, 'square', 0.05, 180);
+function hitFoe(f) {
+  if (f.cool > 0) return;
+  f.cool = 0.25; f.hit = 1;
+  if (--f.hp > 0) { burst(f.x, f.y, '#fbb81f', 6, 0.4); return tone(420, 0.12, 'square', 0.05, 300); }
+  burst(f.x, f.y, '#fbb81f', 16, 0.5); wave(f.x, f.y, 1); dropFoe(f);
+  if (!G.demo) { G.words++; writeVerse(); burst(0, -6.5, '#ffd774', 14, 5); }
+  points(f.big ? 400 : 150); tone(700, 0.2, 'square', 0.05, 180); tune([784, 1175], 0.08, 'sine');
+  if (!G.demo && verseOpen()) finale();
 }
+const dropFoe = f => { scene.remove(f.mesh, f.mark); foes.splice(foes.indexOf(f), 1); };
 function fire() {
   if (bolts.length > 6) return;
   for (const s of [-1, 1]) {
@@ -452,18 +562,52 @@ function fire() {
   pad.kick = 1; tone(1300, 0.12, 'sawtooth', 0.045, 300);
 }
 function lose() {
-  setPower(null); drop3(drops); drop3(bolts); drop3(foes); [...loot].forEach(missLoot);
+  G.curse = null;
+  setPower(null); drop3(drops); drop3(bolts); [...foes].forEach(dropFoe); [...loot].forEach(missLoot);
   burst(pad.x, PY, '#e8402c', 26, 2); wave(pad.x, PY, 2.2); G.shake = CALM ? 0 : 1;
   tone(320, 0.7, 'sawtooth', 0.09, 50);
   G.state = 'dying'; G.t = 0; paddle.visible = false;
-  if (!G.demo) G.lives--;
+  if (!G.demo) { G.lives--; saveRun(); }
   hud();
 }
+// Стих открыт целиком: оставшиеся блоки исчезают, из них по очереди выпадают сокровища, мяч больше не нужен
+const LOOT_T = 10, READ_T = 2, husks = [];
+const treasureLeft = () => loot.length || husks.some(b => b.keep);
+function finale() {
+  if (G.state !== 'play') return;
+  if (G.demo) return levelDone();
+  setCurse(null); clearTimeout(toastT); hush();
+  G.state = 'finale'; G.t = 0; complete();
+  for (const b of balls) burst(b.x, b.y, '#ffffff', 10, 0.4);
+  drop3(balls); drop3(bolts); [...foes].forEach(dropFoe);
+  for (const d of [...drops]) if (CAPS[d.k].bad) { scene.remove(d.mesh); drops.splice(drops.indexOf(d), 1); }
+  // Пустые блоки уходят волной от центра, блоки с сокровищами по одному чуть позже
+  let n = 0;
+  for (const b of bricks) { b.keep = b === G.relic || b.gem !== undefined; b.gone = 0.2 + Math.hypot(b.x, b.y - 6) * 0.05; if (b === G.relic) b.gone = 1.1; }
+  const full = bricks.filter(b => b.keep && b !== G.relic).sort(() => Math.random() - 0.5), gap = Math.min(0.5, 2.6 / (full.length || 1));
+  for (const b of full) b.gone = 1.4 + n++ * gap;
+  husks.push(...bricks); bricks.length = 0; grid.forEach(row => row.fill(null));
+  writeVerse(); tune([523, 659, 784, 1047], 0.12, 'sine');
+}
+function clearHusks() {
+  for (const b of [...husks]) if (G.t >= b.gone) {
+    husks.splice(husks.indexOf(b), 1); scene.remove(b.mesh); burst(b.x, b.y, b.def.color, b.keep ? 11 : 4);
+    if (b === G.relic) { G.relic = null; dropLoot(b); tune([659, 831, 988, 1319], 0.08, 'sine'); }
+    if (b.gem !== undefined) { dropLoot(b, b.gem); tone(880, 0.1, 'sine', 0.06, 1100); }
+  }
+}
+// Уровень засчитан: сразу, как открылся стих, чтобы закрытая страница не отняла его
+function complete() {
+  const l = LEVELS[G.level], c = CHAPTERS[l.chapter];
+  if (!isDone(G.level)) hero.done.push(l.key);
+  if (!isCleared(l.chapter) && c.levels.every((_, n) => hero.done.includes(c.id + (n + 1)))) { hero.cleared.push(c.id); hero.run = null; G.cleared = true; } else G.cleared = false;
+  saveRun(); keep();
+}
 function levelDone() {
-  G.state = 'clear'; G.t = 0; drop3(drops); drop3(bolts); drop3(foes);
+  G.state = 'clear'; G.t = 0; drop3(drops); drop3(bolts); [...foes].forEach(dropFoe);
   [...loot].forEach(grab); // последнее, что падало, достаётся игроку
   clearTimeout(toastT);
-  if (!G.demo) { if (!isDone(G.level)) hero.done.push(G.level); keep(); say('Уровень пройден', ''); }
+  if (!G.demo) { saveRun(); keep(); writeVerse(); }
   for (let i = 0; i < 4; i++) wave(rnd(-9, 9), rnd(-8, 10), 1.5);
   tune([523, 659, 784, 1047, 784, 1047], 0.09);
 }
@@ -487,9 +631,14 @@ function step(dt) {
     }
     return;
   }
-  if (G.state !== 'play' && G.state !== 'ready') return;
+  if (G.state !== 'play' && G.state !== 'ready' && G.state !== 'finale') return;
+  if (G.state === 'finale') {
+    clearHusks(); writeVerse();
+    if (G.t > LOOT_T) return levelDone();
+  }
 
-  let dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+  let dir = ((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) * (G.curse === 'R' ? -1 : 1);
+  if (G.curse && G.state === 'play' && (G.curseT -= dt) <= 0) { if (G.curse === 'F') G.speed = Math.max(baseSpeed(), G.speed / 1.4); setCurse(null); }
   if (G.demo) {
     const low = balls.reduce((a, b) => (!a || b.y < a.y ? b : a), null);
     const d = low ? low.x + Math.sin(G.t * 1.7) * 1.4 - pad.x : 0;
@@ -497,7 +646,7 @@ function step(dt) {
     if (G.state === 'ready' && G.t > 1.2) press();
     if (G.power === 'C') balls.forEach(b => b.stuck && b.hold > 0.4 && launch(b));
   }
-  if (touchX !== null) pad.v = clamp((touchX - pad.x) * 18, -60, 60);
+  if (touchX !== null) pad.v = clamp(((G.curse === 'R' ? -touchX : touchX) - pad.x) * 18, -60, 60);
   else {
     // Быстрый разгон и ещё более быстрая остановка: короткое нажатие двигает чуть-чуть
     const f = 1 + up('speed') * 0.12, goal = dir * 27 * f, rate = (dir && Math.sign(dir) === Math.sign(pad.v || dir) ? 210 : 420) * f;
@@ -507,17 +656,18 @@ function step(dt) {
   pad.x += pad.v * dt;
   if (Math.abs(pad.x) > lim) { pad.x = clamp(pad.x, -lim, lim); pad.v = 0; }
 
-  for (const b of [...balls]) moveBall(b, dt);
-  if (G.state === 'clear') return;
+  for (const b of [...balls]) { moveBall(b, dt); if (G.state === 'clear' || G.state === 'finale') return; }
   if (G.state === 'play') {
-    G.speed = Math.min(G.speed + dt * 0.05, topSpeed());
+    if (G.curse !== 'F') G.speed = Math.min(G.speed + dt * 0.05, topSpeed());
     G.dry += dt;
     if (!balls.length) return lose();
     G.foe -= dt;
     if (G.foe < 0 && foes.length < 2) {
       G.foe = rnd(11, 18);
-      const kind = Math.random() < 0.5 ? 1 : 2, mesh = make(`foe_${COUNTRIES[country].id}${kind}`), x = Math.random() < 0.5 ? -7 : 7; scene.add(mesh);
-      foes.push({ x, y: TOP + 0.3, x0: x, t: 0, mesh, big: kind === 2 });
+      const kind = Math.random() < 0.6 ? 0 : 1, mesh = make('foe_' + CHAPTERS[chapter].foes[kind][0]), x = Math.random() < 0.5 ? -7 : 7, mark = new THREE.Mesh(markGeo, markMat);
+      mark.position.set(x, PY, -0.5); mark.visible = false; scene.add(mesh, mark);
+      foes.push({ x, y: TOP + 0.3, x0: x, t: 0, mesh, mark, big: kind === 1, hp: kind ? 2 : 1, cool: 0, hit: 0 });
+      if (!G.warned && !G.demo) { G.warned = true; toast(tr(CHAPTERS[chapter].foes[kind].slice(1)), T('Сбейте мячом. Касаться ракеткой нельзя!', 'Hit it with the ball. Do not touch it with the paddle!')); }
     }
   }
   for (const d of [...drops]) {
@@ -538,14 +688,17 @@ function step(dt) {
     const b = brickAt(l.x, l.y + 0.5), f = foes.find(f => Math.hypot(f.x - l.x, f.y - l.y) < 1.2);
     if (b || f || l.y > TOP) {
       scene.remove(l.mesh); bolts.splice(bolts.indexOf(l), 1);
-      if (f) killFoe(f); else if (b) hitBrick(b, true);
-      if (G.state === 'clear') return;
+      if (f) { f.cool = 0; hitFoe(f); } else if (b) hitBrick(b, true);
+      if (G.state === 'clear' || G.state === 'finale') return;
     }
   }
   for (const f of [...foes]) {
-    f.t += dt; f.y -= 2.3 * dt; f.x = clamp(f.x0 + Math.sin(f.t * 1.1) * 4.6, -12, 12);
-    if (Math.abs(f.y - PY) < 1 && Math.abs(f.x - pad.x) < pad.w / 2 + 0.7) killFoe(f);
-    else if (f.y < LOST) { scene.remove(f.mesh); foes.splice(foes.indexOf(f), 1); }
+    // У ракетки противник перестаёт метаться и падает прямо: от него можно увернуться
+    f.t += dt; f.cool -= dt; f.y -= 2.6 * dt;
+    if (f.y > -6) f.x = clamp(f.x0 + Math.sin(f.t * 1.1) * 4.6, -12, 12);
+    // Касание ракеткой отнимает жизнь
+    if (Math.abs(f.y - PY) < 1 && Math.abs(f.x - pad.x) < pad.w / 2 + (f.big ? 1 : 0.7)) { if (G.state === 'play' && !G.demo) { say(tr(CHAPTERS[chapter].foes[f.big ? 1 : 0].slice(1)), T('Противника нельзя касаться ракеткой', 'Never touch a foe with the paddle')); return lose(); } dropFoe(f); }
+    else if (f.y < LOST) dropFoe(f);
   }
 }
 function cell(x, y) { return [Math.round(ROW0 - y), Math.round(x / 2) + 6]; }
@@ -599,30 +752,45 @@ function moveBall(b, dt) {
     if (side) { if (b.vx * sx < 0) b.vx = -b.vx; b.x = q.x + sx * (1 + R + 0.001); }
     else { if (b.vy * sy < 0) b.vy = -b.vy; b.y = q.y + sy * (0.5 + R + 0.001); }
     hitBrick(q);
-    if (G.state === 'clear') return;
+    if (G.state === 'clear' || G.state === 'finale') return;
   }
-  const f = foes.find(f => Math.hypot(f.x - b.x, f.y - b.y) < 1.05 + R);
+  const f = foes.find(f => Math.hypot(f.x - b.x, f.y - b.y) < (f.big ? 1.45 : 1.05) + R);
   if (f) {
     const a = Math.atan2(b.x - f.x, b.y - f.y); b.vx = Math.sin(a) * G.speed; b.vy = Math.cos(a) * G.speed;
-    killFoe(f);
+    hitFoe(f);
   }
 }
 
 /* ---------- Интерфейс ---------- */
-const img = (id, name, cls = '') => `<img class="${cls}" src="${icons[id]}" alt="${name}" title="${name}">`;
+const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
+const img = (id, name, cls = '') => `<img class="${cls}" src="${icons[id]}" alt="${esc(name)}" title="${esc(name)}">`;
+// Подписи, которые стоят прямо в index.html
+function labels() {
+  document.documentElement.lang = T('ru', 'en');
+  document.title = T('Золотые листы: арканоид по Книге Мормона', 'Golden Plates: a Book of Mormon brick breaker');
+  document.querySelectorAll('[data-ru]').forEach(e => { e.textContent = e.dataset[T('ru', 'en')]; });
+  $('snd').textContent = muted ? T('звук выключен', 'sound off') : T('звук', 'sound');
+  document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lang === lang));
+}
+function setLang(n) {
+  lang = n; store('lang', T('ru', 'en')); labels(); hud(); writeVerse();
+  if (!$('panel').hidden && screen) { const y = $('panel').scrollTop; screen(); $('panel').scrollTop = y; shownAt = 0; }
+  else if (G.state === 'ready') invite();
+  else hush();
+}
 function hud() {
-  const c = COUNTRIES[country];
-  $('score').textContent = nf.format(G.demo ? 0 : G.score); $('best').textContent = nf.format(G.best); $('karat').textContent = nf.format(hero.k);
-  $('where').textContent = c.name; $('level').textContent = `${LEVELS[G.level].n + 1}/3`;
-  $('lives').innerHTML = '<i></i>'.repeat(Math.min(G.lives, 8)); $('lives').setAttribute('aria-label', 'Жизней: ' + G.lives);
-  const p = !G.demo && G.power;
-  $('bonus').innerHTML = p ? `<b style="background:${CAPS[p].color}">${p}</b><br>${CAPS[p].name}` : '';
+  const l = LEVELS[G.level];
+  $('score').textContent = num(G.demo ? 0 : G.score); $('best').textContent = num(G.best); $('karat').textContent = num(hero.k);
+  $('where').textContent = tr(CHAPTERS[chapter].name); $('level').textContent = l.verse ? tr(l.at) : `${l.n + 1}/3`; $('level').classList.toggle('ref', !!l.verse);
+  $('lives').innerHTML = '<i></i>'.repeat(clamp(G.lives, 0, 8)); $('lives').setAttribute('aria-label', T('Жизней: ', 'Lives: ') + G.lives);
+  const p = !G.demo && (G.curse || G.power);
+  $('bonus').innerHTML = p ? `<b class="${CAPS[p].bad ? 'bad' : ''}" style="background:${CAPS[p].color}">${p}</b><br>${tr(CAPS[p].name)}` : '';
   $('loot').innerHTML = lootRow();
 }
 // Камни уровня по порядку: тень, пойман или упущен; последней стоит реликвия
 function lootRow() {
-  const c = COUNTRIES[country];
-  return G.slots.map(s => img(c.id + 's' + s.k, c.stones[s.k].name, s.got ? 'got' : s.got === false ? 'lost' : '')).join('') + img(RELICS[G.level].id, RELICS[G.level].name, G.relicGot ? 'got' : '');
+  const c = CHAPTERS[chapter], q = LEVELS[G.level].relic;
+  return G.slots.map(s => img(c.id + 's' + s.k, tr(c.stones[s.k].name), s.got ? 'got' : s.got === false ? 'lost' : '')).join('') + img(q.id, tr(q.name), G.relicGot ? 'got' : '');
 }
 function say(h, p) { const s = $('say'); s.children[0].textContent = h; s.children[1].textContent = p; s.classList.add('on'); }
 const hush = () => $('say').classList.remove('on');
@@ -646,44 +814,71 @@ $('card').addEventListener('click', e => {
   // Полсекунды защиты: пробел, нажатый в игре, не должен сразу закрыть новый экран
   if (!b || b.disabled || performance.now() - shownAt < 450) return;
   wakeAudio();
-  if (b.dataset.act) acts[b.dataset.act]();
+  if (b.dataset.lang) setLang(+b.dataset.lang);
+  else if (b.dataset.act) acts[b.dataset.act]();
   else if (b.dataset.level) newGame(+b.dataset.level);
   else if (b.dataset.buy) buy(b.dataset.buy);
 });
 function hidePanel() { $('panel').hidden = true; document.activeElement?.blur?.(); window.focus(); }
-const HELP = `<div class="keys"><span><kbd>←</kbd> <kbd>→</kbd></span><div>двигать ракетку (или A и D)</div><span><kbd>Пробел</kbd></span><div>запустить мяч, стрелять лазером</div><span><kbd>P</kbd> <kbd>M</kbd></span><div>пауза и звук</div></div>
-  <div class="caps">${Object.entries(CAPS).map(([k, c]) => `<div><b style="background:${c.color}">${k}</b>${c.name}</div>`).join('')}</div>`;
-const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
-const credit = p => `<p class="shot">На поле: ${p.place}. Фото: <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.author)}</a>, <a href="${p.licenseUrl}" target="_blank" rel="noopener">${p.license}</a>, обработано.</p>`;
-const links = back => [['Карта мира', () => world(back), 1], ['Мастерская', () => shop(back), 1]];
+const help = () => `<div class="keys"><span><kbd>←</kbd> <kbd>→</kbd></span><div>${T('двигать ракетку (или A и D)', 'move the paddle (or A and D)')}</div><span><kbd>${T('Пробел', 'Space')}</kbd></span><div>${T('запустить мяч, стрелять лазером', 'launch the ball, fire the laser')}</div><span><kbd>P</kbd> <kbd>M</kbd> <kbd>L</kbd></span><div>${T('пауза, звук, язык', 'pause, sound, language')}</div></div>
+  <div class="caps">${Object.entries(CAPS).map(([k, c]) => `<div class="${c.bad ? 'bad' : ''}"><b style="background:${c.color}">${k}</b>${tr(c.name)}</div>`).join('')}</div>`;
+const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+const credit = p => `<p class="shot">${T('На поле', 'On the field')}: ${tr(p.place)}. ${T('Фото', 'Photo')}: ${link(p.url, p.author)}, ${link(p.licenseUrl, p.license)}, ${T('обработано', 'edited')}.</p>`;
+// Стих целиком и ссылка на официальный текст
+function verseCard(l) {
+  const [book, ch, vs] = l.ref, first = parseInt(vs, 10), ids = vs.split(',').map(p => p.split('-').map(v => 'p' + v).join('-')).join(',');
+  return `<div class="verse"><q>${l[T('ru', 'en')]}</q>${link(`https://www.churchofjesuschrist.org/study/scriptures/bofm/${BOOKS[book][2]}/${ch}?lang=${T('rus', 'eng')}&id=${ids}#p${first}`, `${tr(l.at)}. ${T('Официальный текст', 'Official text')}`)}</div>`;
+}
+const links = back => [[T('Главы', 'Chapters'), () => world(back), 1], [T('Мастерская', 'Workshop'), () => shop(back), 1]];
 function title() {
-  const i = nextLevel();
-  show(title, 'Арканоид', '<p>Охота за сокровищами в десяти странах. Ловите самоцветы, вставленные в блоки, и ищите спрятанную реликвию: если разбить блок рядом с ней, она заискрит.</p>' + HELP,
-    [[hero.done.length ? `Дальше: ${COUNTRIES[LEVELS[i].country].name}` : 'Играть', () => newGame()], ...links(title)]);
+  const i = nextLevel(), l = LEVELS[i];
+  show(title, T('Золотые листы', 'Golden Plates'), `<p>${T('Арканоид по Книге Мормона. Разбивайте блоки и сбивайте противников, и на поле слово за словом проступит стих. Ловите камни и ищите спрятанную реликвию.', 'A Book of Mormon brick breaker. Break blocks and hit foes, and a verse appears word by word. Catch the stones and find the hidden relic.')}</p>
+    <p>${T('Летающих противников сбивайте мячом: касание ракеткой отнимает жизнь. Тёмные капсулы вредят.', 'Hit flying foes with the ball: touching one with the paddle costs a life. Dark capsules do harm.')}</p>` + help(),
+    [[hero.done.length ? `${T('Дальше', 'Next')}: ${tr(l.name)}` : T('Играть', 'Play'), () => newGame()], ...links(title)]);
 }
 function results() {
-  G.state = 'result'; const last = G.level + 1 === LEVELS.length, n = G.slots.filter(s => s.got).length;
-  show(results, 'Уровень пройден', `<div class="haul">${lootRow()}</div><p>Камней поймано: ${n} из ${G.slots.length}. ${RELICS[G.level].name}: ${G.relicGot ? 'у вас' : 'не найдена, за ней можно вернуться через карту'}.</p><p><b>Заработано ${karat(G.won)}</b>, всего ${nf.format(hero.k)}.</p>`,
-    [last ? ['Начать новую экспедицию', () => newGame()] : [`Дальше: ${LEVELS[G.level + 1].name}`, () => { if (LEVELS[G.level + 1].n === 0) G.lives++; enter(G.level + 1); }], ...links(results)]);
+  const i = G.level, l = LEVELS[i], n = G.slots.filter(s => s.got).length, c = CHAPTERS[l.chapter], verses = versesOf(l.chapter).filter(v => v !== i && !isDone(v));
+  G.state = 'result';
+  const go = to => {
+    // Внутри попытки жизни и счёт переходят дальше, за пройденную главу даётся ещё одна жизнь
+    if (!l.verse && !LEVELS[to].verse) { if (LEVELS[to].n === 0) G.lives++; enter(to); } else newGame(to);
+  };
+  const buttons = [];
+  if (l.verse) { if (verses.length) buttons.push([`${T('Дальше', 'Next')}: ${tr(LEVELS[verses[0]].at)}`, () => go(verses[0])]); if (nextLevel() !== verses[0]) buttons.push([`${T('К истории', 'To the story')}: ${tr(LEVELS[nextLevel()].name)}`, () => newGame(), buttons.length]); }
+  else {
+    if (i + 1 < WHOLE) buttons.push([`${T('Дальше', 'Next')}: ${tr((l.n === 2 ? CHAPTERS[l.chapter + 1] : LEVELS[i + 1]).name)}`, () => go(i + 1)]);
+    if (l.n === 2 && verses.length) buttons.push([`${T('Стихи главы', 'Chapter verses')}: ${verses.length}`, () => go(verses[0]), buttons.length]);
+  }
+  show(results, G.cleared ? T('Глава пройдена', 'Chapter complete') : T('Уровень пройден', 'Level complete'), `${verseCard(l)}<div class="haul">${lootRow()}</div>
+    <p>${T(`Камней поймано: ${n} из ${G.slots.length}`, `Stones caught: ${n} of ${G.slots.length}`)}. ${tr(l.relic.name)}: ${G.relicGot ? T('у вас', 'yours') : T('не поймано, можно сыграть уровень ещё раз', 'missed, you can replay the level')}. <b>${T('Заработано', 'Earned')}: ${karat(G.won)}</b>.</p>`,
+    [...buttons, ...links(results)]);
 }
 function over() {
-  G.state = 'over'; clearField(); const i = G.level;
-  show(over, 'Экспедиция окончена', `<p>${COUNTRIES[country].name}, «${LEVELS[i].name}». Счёт ${nf.format(G.score)}.${G.score && G.score >= G.best ? ' Это новый рекорд!' : ''}</p><p>Собранные сокровища остаются у вас: ${karat(hero.k)}.</p>`,
-    [['Ещё раз', () => newGame(i)], ...links(over)]);
-  tune([392, 349, 311, 262], 0.18);
+  const i = G.level, l = LEVELS[i], best = G.score && G.score >= G.best, lost = inRun(), first = l.chapter * 3;
+  G.state = 'over'; clearField();
+  // Проигрыш в незаконченной главе: её основные уровни надо пройти заново. Реликвии, камни и стихи остаются
+  if (lost) { const c = CHAPTERS[l.chapter]; hero.done = hero.done.filter(k => !c.levels.some((_, n) => k === c.id + (n + 1))); hero.run = null; keep(); }
+  const again = lost ? first : i;
+  const view = () => show(view, T('Жизни кончились', 'Out of lives'), `<p>${tr(CHAPTERS[l.chapter].name)}, «${tr(l.name)}». ${T('Счёт', 'Score')} ${num(G.score)}.${best ? T(' Это новый рекорд!', ' A new record!') : ''}</p>
+    <p>${lost ? T('Глава начнётся с первого уровня. Пройденные главы остаются открытыми, сокровища остаются у вас.', 'The chapter starts over from its first level. Completed chapters stay open and you keep your treasures.') : T('Уровень можно сыграть ещё раз, прогресс не потерян.', 'You can try the level again. No progress is lost.')}</p>`,
+    [[lost ? T('Начать главу заново', 'Restart the chapter') : T('Ещё раз', 'Try again'), () => newGame(again)], ...links(view)]);
+  view(); tune([392, 349, 311, 262], 0.18);
 }
 function world(back) {
-  show(() => world(back), 'Карта мира', `<p>Реликвии: ${hero.relics.length} из ${RELICS.length}. Коллекции: ${hero.sets.length} из ${COUNTRIES.length}. За три реликвии и три камня страны: ${karat(SET_K)}.</p>
-    <div class="world">${COUNTRIES.map((c, ci) => `<section class="${isOpen(ci * 3) ? '' : 'shut'}" style="background:${c.table}"><h3>${c.name}${hero.sets.includes(c.id) ? ' ★' : ''}</h3>
-      <div class="shelf">${c.relics.map((q, n) => { const has = hero.relics.includes(c.id + (n + 1)); return img(c.id + (n + 1), has ? q : 'Не найдена', has ? 'got' : ''); }).join('')}</div>
-      <div class="gems">${c.stones.map((d, n) => { const k = hero.stones[c.id + n] || 0; return `<span>${img(c.id + 's' + n, d.name, k ? 'got' : '')}${d.name}${k ? ` ×${k}` : ''}</span>`; }).join('')}</div>
-      <div class="lv">${c.levels.map((l, n) => { const i = ci * 3 + n; return `<button data-level="${i}" title="${l.name}" aria-label="${c.name}, уровень ${n + 1}: ${l.name}" ${isOpen(i) ? '' : 'disabled'}>${n + 1}${isDone(i) ? ' ✓' : ''}</button>`; }).join('')}</div></section>`).join('')}</div>`,
-    [['Назад', back]], true);
+  const verses = LEVELS.filter((l, i) => l.verse && isDone(i)).length;
+  show(() => world(back), T('Главы', 'Chapters'), `<p>${T(`Глав пройдено: ${hero.cleared.length} из ${CHAPTERS.length}. Стихов: ${verses} из ${VERSES.length}. Пройденные главы остаются открытыми. За три реликвии и три камня главы: ${karat(SET_K)}.`, `Chapters completed: ${hero.cleared.length} of ${CHAPTERS.length}. Verses: ${verses} of ${VERSES.length}. Completed chapters stay open. Three relics and three stones of a chapter earn ${karat(SET_K)}.`)}</p>
+    <div class="world">${CHAPTERS.map((c, ci) => `<section class="${chapterOpen(ci) ? '' : 'shut'}" style="background:${c.table}"><h3>${ci + 1}. ${tr(c.name)}${isCleared(ci) ? ' ✓' : ''}${hero.sets.includes(c.id) ? ' ★' : ''}</h3>
+      <div class="shelf">${c.levels.map((q, n) => { const has = hero.relics.includes(c.id + (n + 1)); return img(c.id + (n + 1), has ? tr(q.relic) : T('Не найдена', 'Not found'), has ? 'got' : ''); }).join('')}</div>
+      <div class="gems">${c.stones.map((d, n) => { const k = hero.stones[c.id + n] || 0; return `<span>${img(c.id + 's' + n, tr(d.name), k ? 'got' : '')}${tr(d.name)}${k ? ` ×${k}` : ''}</span>`; }).join('')}</div>
+      <div class="lv">${c.levels.map((l, n) => { const i = ci * 3 + n; return `<button data-level="${i}" title="${esc(tr(l.name))}" aria-label="${esc(`${tr(c.name)}, ${n + 1}: ${tr(l.name)}`)}" ${isOpen(i) ? '' : 'disabled'}>${n + 1}${isDone(i) ? ' ✓' : ''}</button>`; }).join('')}</div>
+      ${versesOf(ci).length ? `<div class="vv">${versesOf(ci).map(i => { const l = LEVELS[i]; return `<button data-level="${i}" class="${isDone(i) ? 'ok' : ''}" title="${esc(tr(l.name))}" aria-label="${esc(`${tr(l.at)}: ${tr(l.name)}`)}${isDone(i) ? T(', пройден', ', completed') : ''}" ${isOpen(i) ? '' : 'disabled'}>${tr(l.at)}</button>`; }).join('')}</div>` : ''}</section>`).join('')}</div>
+    <p class="fine">${T('Стихи: списки семинарии doctrinal mastery и scripture mastery. Русский перевод сделан для игры, официальный текст открывается по ссылке после уровня. Игра не является изданием Церкви Иисуса Христа Святых последних дней.', 'Verses: the seminary doctrinal mastery and scripture mastery lists. The official text is linked after each level. This game is not a product of The Church of Jesus Christ of Latter-day Saints.')}</p>`,
+    [[T('Назад', 'Back'), back]], true);
 }
 function shop(back) {
-  show(() => shop(back), 'Мастерская', `<p>У вас <b>${karat(hero.k)}</b>. Траты не убирают камни и реликвии из коллекции.</p>
-    <div class="shop">${UPGRADES.map(u => { const l = up(u.id), c = u.cost[l]; return `<div><div><h3>${u.name}</h3>${u.text}<div class="pips">${u.cost.map((_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div></div>
-      <button data-buy="${u.id}" ${c === undefined || c > hero.k ? 'disabled' : ''}>${c === undefined ? 'Куплено' : karat(c)}</button></div>`; }).join('')}</div>`, [['Назад', back]], true);
+  show(() => shop(back), T('Мастерская', 'Workshop'), `<p>${T('У вас', 'You have')} <b>${karat(hero.k)}</b>. ${T('Траты не убирают камни и реликвии из коллекции.', 'Spending does not remove stones or relics from your collection.')}</p>
+    <div class="shop">${UPGRADES.map(u => { const l = up(u.id), c = u.cost[l]; return `<div><div><h3>${tr(u.name)}</h3>${tr(u.text)}<div class="pips">${u.cost.map((_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div></div>
+      <button data-buy="${u.id}" ${c === undefined || c > hero.k ? 'disabled' : ''}>${c === undefined ? T('Куплено', 'Owned') : karat(c)}</button></div>`; }).join('')}</div>`, [[T('Назад', 'Back'), back]], true);
 }
 function buy(id) {
   const c = UPGRADES.find(u => u.id === id).cost[up(id)];
@@ -697,18 +892,20 @@ function buy(id) {
 }
 let before = 'play';
 function pause() {
-  if (G.demo || !['play', 'ready', 'dying', 'clear'].includes(G.state)) return;
+  if (G.demo || !['play', 'ready', 'dying', 'finale', 'clear'].includes(G.state)) return;
   before = G.state; G.state = 'pause'; release(); paused();
 }
 function paused() {
-  show(paused, 'Пауза', `<p>${COUNTRIES[country].name}, «${LEVELS[G.level].name}». Счёт ${nf.format(G.score)}.</p>` + HELP + credit(PHOTOS[G.level]), [['Продолжить', resume], ...links(paused)]);
+  const l = LEVELS[G.level];
+  show(paused, T('Пауза', 'Paused'), `<p>${tr(CHAPTERS[chapter].name)}, «${tr(l.name)}». ${T('Счёт', 'Score')} ${num(G.score)}.</p>` + help() + credit(PHOTOS[l.key]), [[T('Продолжить', 'Resume'), resume], ...links(paused)]);
 }
 function resume() {
   G.state = before; hidePanel();
-  if (before === 'ready') say(LEVELS[G.level].name, TOUCH ? 'Коснитесь экрана' : 'Пробел, чтобы запустить мяч');
+  if (before === 'ready') invite();
 }
 function press() {
   if (G.state === 'ready') { G.state = 'play'; hush(); balls.forEach(b => b.stuck && launch(b)); }
+  else if (G.state === 'finale') { if (G.t > READ_T && !treasureLeft()) levelDone(); } // всё собрано, ждать не обязательно
   else if (G.state === 'play') {
     if (balls.some(b => b.stuck)) balls.forEach(b => b.stuck && launch(b));
     else if (G.power === 'L') fire();
@@ -721,7 +918,8 @@ const release = () => { keys.left = keys.right = false; };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const open = !$('panel').hidden;
-  if (e.code === 'KeyM') { muted = !muted; $('snd').textContent = muted ? 'звук выключен' : 'звук'; return; }
+  if (e.code === 'KeyM') { muted = !muted; labels(); return; }
+  if (e.code === 'KeyL' && !e.repeat) { setLang(1 - lang); return; }
   if (e.code === 'KeyP' || e.code === 'Escape') { if (e.repeat) return; wakeAudio(); G.state === 'pause' ? resume() : pause(); return; }
   if (open) {
     // Стрелки ходят по кнопкам, пробел и Enter нажимают выбранную
@@ -803,13 +1001,14 @@ function draw(dt) {
   for (const d of drops) { d.mesh.position.set(d.x, d.y, 0.35); d.mesh.rotation.set(Math.sin(d.t * 5) * 0.45, 0, 0); }
   for (const l of loot) { l.mesh.position.set(l.x, l.y, 0.9); l.mesh.rotation.set(Math.sin(l.t * 2.3) * 0.5, Math.sin(l.t * 3.1) * 0.7, l.relic ? 0 : l.t); }
   // Камни в блоках переливаются
-  if (!CALM) stoneMat[country].forEach((m, i) => { m.envMapIntensity = 1.6 + Math.sin(performance.now() / 420 + i * 2) * 0.7; });
+  if (!CALM) stoneMat[chapter].forEach((m, i) => { m.envMapIntensity = 1.6 + Math.sin(performance.now() / 420 + i * 2) * 0.7; });
   net.visible = G.net > 0 && !G.demo;
   for (const l of bolts) l.mesh.position.set(l.x, l.y, 0.4);
   for (const f of foes) {
     // Смотрит на игрока, покачивается, крылья машут
     const o = f.mesh, flap = Math.sin(f.t * 13) * 0.7;
-    o.position.set(f.x, f.y, 1.1 + Math.sin(f.t * 3) * 0.2); o.scale.setScalar(f.big ? 0.75 : 1.2);
+    o.position.set(f.x, f.y, 1.1 + Math.sin(f.t * 3) * 0.2); f.hit *= Math.exp(-dt * 8); o.scale.setScalar((f.big ? CHAPTERS[chapter].foes[1][0] === 'lion' ? 0.95 : 1.6 : 1.15) * (1 + f.hit * 0.25));
+    f.mark.visible = f.y < 2 && f.y > PY - 2; f.mark.position.x = f.x; f.mark.scale.setScalar(1 + Math.sin(f.t * 9) * 0.12);
     o.rotation.set(0.12 * Math.sin(f.t * 2), 0.25 * Math.sin(f.t * 2.3), Math.cos(f.t * 1.1) * 0.35);
     for (const m of o.children) if (m.name === 'wingR') m.rotation.y = -flap; else if (m.name === 'wingL') m.rotation.y = flap;
   }
@@ -828,7 +1027,8 @@ function frame(now) {
 
 /* ---------- Запуск ---------- */
 function start(saved) {
-  if (saved && saved.map && saved.v === 2) {
+  labels();
+  if (saved && saved.map && saved.v === 3) {
     Object.assign(G, { demo: false, score: saved.score, lives: saved.lives, nextLife: saved.nextLife });
     loadLevel(saved.level, saved.map, saved.treasure); serve(); hud(); pause();
   } else { loadLevel(nextLevel()); serve(); hud(); title(); }
@@ -836,9 +1036,9 @@ function start(saved) {
 }
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => {
-  if (G.demo || ['over', 'clear', 'result'].includes(G.state) || G.lives < 1) return {};
+  if (G.demo || ['over', 'finale', 'clear', 'result'].includes(G.state) || G.lives < 1) return {};
   const map = Array(grid.length * COLS).fill(0); bricks.forEach(b => { map[b.r * COLS + b.c] = b.hp; });
-  return { v: 2, level: G.level, score: G.score, lives: G.lives, nextLife: G.nextLife, map,
-    treasure: { slots: G.slots, relicGot: G.relicGot, relic: G.relic && [G.relic.r, G.relic.c], gems: bricks.filter(b => b.gem !== undefined).map(b => [b.r, b.c, b.gem]) } };
+  return { v: 3, level: G.level, score: G.score, lives: G.lives, nextLife: G.nextLife, map,
+    treasure: { slots: G.slots, relicGot: G.relicGot, relic: G.relic && [G.relic.r, G.relic.c], words: G.words, gems: bricks.filter(b => b.gem !== undefined).map(b => [b.r, b.c, b.gem]) } };
 });
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});

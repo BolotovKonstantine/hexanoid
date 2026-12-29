@@ -1,0 +1,7 @@
+# Насмешка
+mask = sphere(0.85, segs=22, rings=14) | scale(0.95, 1.1, 0.5) | smooth(60) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+mouth = torus(0.36, 0.09, segs=20, rings=8) | scale(1.2, 0.65, 1) | move(0, -0.38, 0.4) | smooth(50) | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.25)
+brows = box(0.42, 0.1, 0.1) | rot(0, 0, 25) | move(-0.32, 0.42, 0.42) | add(box(0.42, 0.1, 0.1) | rot(0, 0, -25) | move(0.32, 0.42, 0.42)) | flat() | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.25)
+feathers = union([sphere(0.4, segs=12, rings=8) | scale(0.35, 1.1, 0.2) | move(0, 1.15, 0) | rot(0, 0, a) for a in [-50, -25, 0, 25, 50]]) | smooth(50) | mat("purple", color=(0.42, 0.16, 0.56), metallic=0.05, roughness=0.3)
+eyes = sphere(0.12, segs=14, rings=8) | move(-0.3, 0.12, 0.42) | add(sphere(0.12, segs=14, rings=8) | move(0.3, 0.12, 0.42)) | smooth(60) | mat("evil", color=(1.0, 0.2, 0.1), metallic=0, roughness=0.1, emissive=(0.9, 0.08, 0.02))
+pupils = sphere(0.066, segs=10, rings=6) | move(-0.3, 0.12, 0.506) | add(sphere(0.066, segs=10, rings=6) | move(0.3, 0.12, 0.506)) | smooth(60) | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.25)

@@ -1,0 +1,7 @@
+# Летящая стрела
+shaft = cyl(0.09, 2.2, segs=12, axis=y) | smooth(35) | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)
+head = extrude2d([(0, -1.6), (0.36, -0.95), (0.12, -1.02), (-0.12, -1.02), (-0.36, -0.95)], -0.09, 0.09) | flat() | mat("iron", color=(0.42, 0.45, 0.50), metallic=0.85, roughness=0.3)
+wingR = extrude2d([(0.05, 0.55), (0.5, 0.8), (0.5, 1.4), (0.05, 1.15)], -0.03, 0.05) | flat() | mat("red", color=(0.86, 0.13, 0.10), metallic=0.05, roughness=0.25)
+wingL = extrude2d([(-0.05, 1.15), (-0.5, 1.4), (-0.5, 0.8), (-0.05, 0.55)], -0.03, 0.05) | flat() | mat("red", color=(0.86, 0.13, 0.10), metallic=0.05, roughness=0.25)
+eyes = sphere(0.11, segs=14, rings=8) | move(-0.13, -0.5, 0.08) | add(sphere(0.11, segs=14, rings=8) | move(0.13, -0.5, 0.08)) | smooth(60) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
+pupils = sphere(0.061, segs=10, rings=6) | move(-0.13, -0.5, 0.159) | add(sphere(0.061, segs=10, rings=6) | move(0.13, -0.5, 0.159)) | smooth(60) | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.25)

@@ -1,0 +1,6 @@
+# Лук Нефия
+bow = tube([(0.15, 1.0, 0), (-0.38, 0.62, 0), (-0.58, 0.0, 0), (-0.38, -0.62, 0), (0.15, -1.0, 0)], r=0.09) | smooth(50) | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)
+string = box(0.035, 1.96, 0.035, at=(0.15, 0, 0)) | flat() | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
+shaft = cyl(0.045, 1.5, segs=10, axis=x, at=(0.05, 0, 0.1)) | smooth(35) | mat("bark", color=(0.36, 0.22, 0.13), metallic=0, roughness=0.7)
+head = extrude2d([(-0.72, -0.14), (-0.72, 0.14), (-1.05, 0)], 0.06, 0.14) | flat() | mat("silver", color=(0.86, 0.88, 0.92), metallic=0.9, roughness=0.2)
+grip = cyl(0.13, 0.36, segs=14, axis=y, at=(-0.57, 0, 0)) | add(box(0.3, 0.26, 0.05, at=(0.72, 0, 0.1))) | smooth(35) | mat("red", color=(0.86, 0.13, 0.10), metallic=0.05, roughness=0.25)

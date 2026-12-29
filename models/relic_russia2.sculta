@@ -1,4 +1,0 @@
-# Самовар
-urn = revolve([(0, -0.8), (0.4, -0.8), (0.4, -0.7), (0.16, -0.58), (0.5, -0.2), (0.56, 0.2), (0.4, 0.42), (0.42, 0.48), (0.2, 0.62), (0.2, 0.86), (0, 0.86)], segs=30) | rot(-90, 0, 0) | smooth(35) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
-grips = torus(0.16, 0.05, segs=18, rings=8) | move(-0.64, 0.12, 0) | add(torus(0.16, 0.05, segs=18, rings=8) | move(0.64, 0.12, 0)) | smooth(60) | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)
-tap = cyl(0.07, 0.3, segs=12, z0=0.5) | move(0, -0.2, 0) | add(box(0.26, 0.08, 0.08, at=(0, -0.08, 0.74))) | smooth(35) | mat("silver", color=(0.86, 0.88, 0.92), metallic=0.9, roughness=0.2)

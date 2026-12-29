@@ -1,0 +1,9 @@
+# Волк
+head = sphere(0.6, segs=20, rings=12) | scale(1.05, 1, 0.8) | smooth(50) | mat("fur", color=(0.44, 0.40, 0.38), metallic=0, roughness=0.6)
+muzzle = sphere(0.34, segs=16, rings=10) | scale(0.85, 1.35, 0.8) | move(0, -0.6, 0.25) | smooth(50) | mat("grey", color=(0.55, 0.56, 0.60), metallic=0, roughness=0.4)
+nose = sphere(0.13, segs=12, rings=8) | move(0, -1.02, 0.38) | smooth(50) | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.25)
+ears = cone(0.24, 0.02, 0.6, segs=4) | rot(-90, 0, 0) | rot(0, 0, 18) | move(-0.42, 0.72, 0) | add(cone(0.24, 0.02, 0.6, segs=4) | rot(-90, 0, 0) | rot(0, 0, -18) | move(0.42, 0.72, 0)) | flat() | mat("fur", color=(0.44, 0.40, 0.38), metallic=0, roughness=0.6)
+teeth = union([cone(0.06, 0.01, 0.2, segs=6) | rot(90, 0, 0) | move(x, -1.08, 0.15) for x in [-0.16, 0.16]]) | flat() | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
+ruff = union([cone(0.2, 0.01, 0.55, segs=6) | rot(-90, 0, 0) | move(0, 0.75, -0.2) | rot(0, 0, a) for a in [70, 100, 130, 230, 260, 290]]) | flat() | mat("fur", color=(0.44, 0.40, 0.38), metallic=0, roughness=0.6)
+eyes = sphere(0.11, segs=14, rings=8) | move(-0.24, -0.08, 0.48) | add(sphere(0.11, segs=14, rings=8) | move(0.24, -0.08, 0.48)) | smooth(60) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+pupils = sphere(0.061, segs=10, rings=6) | move(-0.24, -0.08, 0.559) | add(sphere(0.061, segs=10, rings=6) | move(0.24, -0.08, 0.559)) | smooth(60) | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.25)
