@@ -1,5 +1,0 @@
-# Танзания: Килиманджаро и акация
-mount = revolve([(0, 0), (3.8, 0), (2.4, 1.4), (1.2, 3.0), (0, 3.0)], segs=11) | flat() | mat("mount", color=(0.45, 0.36, 0.42), metallic=0, roughness=0.7)
-snow = revolve([(0, 2.7), (1.45, 2.65), (1.05, 3.4), (0.7, 3.65), (0, 3.5)], segs=11) | flat() | mat("snow", color=(0.97, 0.98, 1.0), metallic=0, roughness=0.5)
-trunk = cone(0.22, 0.14, 2.2, segs=8) | align_z0(0) | move(2.7, -2.2, 0) | flat() | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)
-crown = union([icosphere(1.0, subdiv=1) | scale(s, s, 0.34) | move(2.7 + x, -2.2, z) for (x, z, s) in [(0, 2.4, 1.5), (0.7, 2.0, 0.9), (-0.8, 2.05, 0.9)]]) | flat() | mat("leaf", color=(0.16, 0.58, 0.26), metallic=0, roughness=0.45)

@@ -1,0 +1,5 @@
+# Храм Нефия
+base = box(1.8, 0.16, 0.9, at=(0, -0.8, 0)) | add(box(1.55, 0.14, 0.8, at=(0, -0.66, 0))) | flat() | mat("stone", color=(0.66, 0.64, 0.60), metallic=0, roughness=0.7)
+hall = box(1.15, 0.95, 0.5, at=(0, -0.1, -0.1)) | add(box(1.5, 0.2, 0.75, at=(0, 0.45, 0))) | flat() | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
+pillars = union([cyl(0.09, 0.95, segs=14, axis=y, at=(x, -0.1, 0.28)) for x in [-0.6, 0.6]]) | add(box(1.6, 0.08, 0.82, at=(0, 0.59, 0))) | smooth(35) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+door = box(0.36, 0.66, 0.06, at=(0, -0.24, 0.17)) | flat() | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)

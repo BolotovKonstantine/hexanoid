@@ -1,272 +1,758 @@
 [
  {
-  "file": "egypt1.jpg",
-  "place": "Пирамиды Гизы",
-  "title": "Pyramids1",
-  "author": "Fidodidomido",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Pyramids1.jpg"
- },
- {
-  "file": "egypt2.jpg",
-  "place": "Колонны Карнакского храма",
-  "title": "Tempio di Karnak - Grande tempio di Amon 5",
-  "author": "Luciobocchi",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Tempio_di_Karnak_-_Grande_tempio_di_Amon_5.jpg"
- },
- {
-  "file": "egypt3.jpg",
-  "place": "Пирамиды Гизы в сумерках",
-  "title": "Giza Pyramids 8",
-  "author": "Waelfouda",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Giza_Pyramids_8.JPG"
- },
- {
-  "file": "india1.jpg",
-  "place": "Ворота крепости Амбер, Джайпур",
-  "title": "First gate to aamer",
-  "author": "Tanu842011",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "url": "https://commons.wikimedia.org/wiki/File:First_gate_to_aamer.JPG"
- },
- {
-  "file": "india2.jpg",
-  "place": "Тадж-Махал на рассвете",
-  "title": "Tajmahal at Dawn",
-  "author": "Narender9",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Tajmahal_at_Dawn.jpg"
- },
- {
-  "file": "india3.jpg",
-  "place": "Озеро Ман-Сагар, Джайпур",
-  "title": "Jal Mahal Jaipur2012",
-  "author": "Pintu mawl",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Jal_Mahal_Jaipur2012.JPG"
- },
- {
-  "file": "china1.jpg",
-  "place": "Великая стена, Цзиньшаньлин",
-  "title": "Jinshanling2",
-  "author": "Ekrem Canli",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Jinshanling2.jpg"
- },
- {
-  "file": "china2.jpg",
-  "place": "Запретный город, Пекин",
-  "title": "FORBIDDEN CITY BEIJING CHINA OCT 2012 (8361494436)",
-  "author": "calflier001",
+  "key": "exodus1",
+  "place": [
+   "Пески Вахиба, Оман",
+   "Wahiba Sands, Oman"
+  ],
+  "title": "Wahiba Sands (4)",
+  "author": "Andries Oudshoorn",
   "license": "CC BY-SA 2.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-  "url": "https://commons.wikimedia.org/wiki/File:FORBIDDEN_CITY_BEIJING_CHINA_OCT_2012_(8361494436).jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:Wahiba_Sands_(4).jpg"
  },
  {
-  "file": "china3.jpg",
-  "place": "Рассвет в горах Хуаншань",
-  "title": "Huangshan at sunrise in winter 2",
-  "author": "Dcpeets",
+  "key": "exodus2",
+  "place": [
+   "Стены Старого города, Иерусалим",
+   "Old City walls, Jerusalem"
+  ],
+  "title": "Jerusalem, The Old city, City walls (35)",
+  "author": "עומר מרקובסקי",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Huangshan_at_sunrise_in_winter_2.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:Jerusalem,_The_Old_city,_City_walls_(35).jpg"
  },
  {
-  "file": "japan1.jpg",
-  "place": "Фудзи с плато Асагири",
-  "title": "Mount Fuji from Asagiri Plateau",
-  "author": "Alpsdake",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_from_Asagiri_Plateau.jpg"
- },
- {
-  "file": "japan2.jpg",
-  "place": "Тории святилища Унумэ Инари",
-  "title": "Toriis of Fushimi Inari Shrine and Unome Inari Shrine in Washio-Atago Shrine",
-  "author": "そらみみ (Soramimi)",
+  "key": "exodus3",
+  "place": [
+   "Стены Иерусалима ночью",
+   "Jerusalem walls at night"
+  ],
+  "title": "Jerusalem, The Old city, City walls (96)",
+  "author": "עומר מרקובסקי",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Toriis_of_Fushimi_Inari_Shrine_and_Unome_Inari_Shrine_in_Washio-Atago_Shrine.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:Jerusalem,_The_Old_city,_City_walls_(96).jpg"
  },
  {
-  "file": "japan3.jpg",
-  "place": "Фудзи и гавань Симидзу",
-  "title": "Shimizu-kō and Mt. Fuji",
-  "author": "オーイシ",
-  "license": "CC BY 2.1 jp",
-  "licenseUrl": "https://creativecommons.org/licenses/by/2.1/jp/deed.en",
-  "url": "https://commons.wikimedia.org/wiki/File:Shimizu-k%C5%8D_and_Mt._Fuji.jpg"
- },
- {
-  "file": "russia1.jpg",
-  "place": "Преображенская церковь, Кижи",
-  "title": "Kizhi Pogost. The Church of the Transfiguration DSC02646 2200",
-  "author": "Alexxx1979",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Kizhi_Pogost._The_Church_of_the_Transfiguration_DSC02646_2200.jpg"
- },
- {
-  "file": "russia2.jpg",
-  "place": "Спас на Крови, Петербург",
-  "title": "Church of the Savior on Spilled Blood, St.-Petersberg, Russia (20)",
-  "author": "Perfektangelll",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Church_of_the_Savior_on_Spilled_Blood,_St.-Petersberg,_Russia_(20).JPG"
- },
- {
-  "file": "russia3.jpg",
-  "place": "Вечер у Красной площади, Москва",
-  "title": "Russia 3351 - By Red Square (4148057583)",
-  "author": "Dennis Jarvis from Halifax, Canada",
+  "key": "vision1",
+  "place": [
+   "Лучи в секвойевом лесу, Калифорния",
+   "Sunbeams in a redwood forest, California"
+  ],
+  "title": "In the California redwood forests of N Calif. on Hwy 101 - sun rays in the fog (11410969643)",
+  "author": "Murray Foubister",
   "license": "CC BY-SA 2.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Russia_3351_-_By_Red_Square_(4148057583).jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:In_the_California_redwood_forests_of_N_Calif._on_Hwy_101_-_sun_rays_in_the_fog_(11410969643).jpg"
  },
  {
-  "file": "norway1.jpg",
-  "place": "Сакрисёй, Лофотены",
-  "title": "Sakrisoy Reine Lofoten Moskenes tunliweb 01",
-  "author": "Svein-Magne Tunli - tunliweb.no",
+  "key": "vision2",
+  "place": [
+   "Туман на реке Свартэльвен, Швеция",
+   "Fog on the Svartälven river, Sweden"
+  ],
+  "title": "Fog at the Svartälven river 02",
+  "author": "Leonhard Lenz",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Sakrisoy_Reine_Lofoten_Moskenes_tunliweb_01.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:Fog_at_the_Svart%C3%A4lven_river_02.jpg"
  },
  {
-  "file": "norway2.jpg",
-  "place": "Закат на Лофотенах",
-  "title": "Sakrisoy Reine Lofoten Moskenes tunliweb 03",
-  "author": "Svein-Magne Tunli - tunliweb.no",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Sakrisoy_Reine_Lofoten_Moskenes_tunliweb_03.jpg"
- },
- {
-  "file": "norway3.jpg",
-  "place": "Фьорд Гейрангер",
-  "title": "Geirangerfjord 10 2018 3311",
-  "author": "Mariordo (Mario Roberto Durán Ortiz)",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Geirangerfjord_10_2018_3311.jpg"
- },
- {
-  "file": "mexico1.jpg",
-  "place": "Пирамида Кукулькана, Чичен-Ица",
-  "title": "Mexico-6027 - Good-bye Chichen Itza (4654577066)",
-  "author": "Dennis Jarvis from Halifax, Canada",
+  "key": "vision3",
+  "place": [
+   "Туманные холмы, Шотландия",
+   "Misty hills, Scotland"
+  ],
+  "title": "Forest's edge and misty landscape from the slopes of Beinn Narnain - geograph.org.uk - 864843",
+  "author": "Andrew Smith",
   "license": "CC BY-SA 2.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Mexico-6027_-_Good-bye_Chichen_Itza_(4654577066).jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:Forest's_edge_and_misty_landscape_from_the_slopes_of_Beinn_Narnain_-_geograph.org.uk_-_864843.jpg"
  },
  {
-  "file": "mexico2.jpg",
-  "place": "Берег у руин Тулума",
-  "title": "Tulum Playa frente a las ruinas",
-  "author": "Ricardo Navarro",
+  "key": "voyage1",
+  "place": [
+   "Пески Вахиба, Оман",
+   "Wahiba Sands, Oman"
+  ],
+  "title": "Wahiba Sands 05",
+  "author": "albinfo",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Wahiba_Sands_05.jpg"
+ },
+ {
+  "key": "voyage2",
+  "place": [
+   "Вади-Рам, Иордания",
+   "Wadi Rum, Jordan"
+  ],
+  "title": "Wadi Rum 111",
+  "author": "Zairon",
   "license": "CC BY-SA 3.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Tulum_Playa_frente_a_las_ruinas.JPG"
+  "url": "https://commons.wikimedia.org/wiki/File:Wadi_Rum_111.JPG"
  },
  {
-  "file": "mexico3.jpg",
-  "place": "Чичен-Ица на рассвете",
-  "title": "Chichen Itzá Castillo Amanecer",
-  "author": "Patrickrichaud",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Chichen_Itz%C3%A1_Castillo_Amanecer.jpg"
- },
- {
-  "file": "brazil1.jpg",
-  "place": "Водопады Игуасу",
-  "title": "Cataratas do Iguaçu - lado Brasil",
-  "author": "AlexJunio14",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Cataratas_do_Igua%C3%A7u_-_lado_Brasil.jpg"
- },
- {
-  "file": "brazil2.jpg",
-  "place": "Сахарная Голова, Рио-де-Жанейро",
-  "title": "Pão de Açúcar. Jpg",
-  "author": "Julia de Almeida Cavalcanti",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:P%C3%A3o_de_A%C3%A7%C3%BAcar._Jpg.jpg"
- },
- {
-  "file": "brazil3.jpg",
-  "place": "Вечер в Рио-де-Жанейро",
-  "title": "Entardecer no Pão de Açúcar, visto da mureta do Santos Dumont",
-  "author": "Monique Figueira",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Entardecer_no_P%C3%A3o_de_A%C3%A7%C3%BAcar,_visto_da_mureta_do_Santos_Dumont.JPG"
- },
- {
-  "file": "tanzania1.jpg",
-  "place": "Килиманджаро",
-  "title": "Kilimanjaro from Amboseli",
-  "author": "Sergey Pesterev",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg"
- },
- {
-  "file": "tanzania2.jpg",
-  "place": "Закат в Серенгети",
-  "title": "Serengeti sunset-1001",
-  "author": "Grahampurse",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Serengeti_sunset-1001.jpg"
- },
- {
-  "file": "tanzania3.jpg",
-  "place": "Сумерки в Серенгети",
-  "title": "Serengeti National Park sunset",
-  "author": "BerotBurns",
-  "license": "CC BY-SA 3.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Serengeti_National_Park_sunset.jpg"
- },
- {
-  "file": "australia1.jpg",
-  "place": "Улуру на закате",
-  "title": "Paul Mannix - Uluru (Ayers Rock) at sunset, Uluru-Kata Tjuta National Park, Australia (by-sa)",
-  "author": "Paul Mannix",
+  "key": "voyage3",
+  "place": [
+   "Штормовое море",
+   "Stormy sea"
+  ],
+  "title": "Stormy Seas IMG 5490 (22802538003)",
+  "author": "Ronnie Robertson",
   "license": "CC BY-SA 2.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Paul_Mannix_-_Uluru_(Ayers_Rock)_at_sunset,_Uluru-Kata_Tjuta_National_Park,_Australia_(by-sa).jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:Stormy_Seas_IMG_5490_(22802538003).jpg"
  },
  {
-  "file": "australia2.jpg",
-  "place": "Двенадцать апостолов, Виктория",
-  "title": "The Twelve Apostles, The Great Ocean Road, Victoria, Australia",
-  "author": "Jess miller",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:The_Twelve_Apostles,_The_Great_Ocean_Road,_Victoria,_Australia.jpg"
+  "key": "promise1",
+  "place": [
+   "Храм I, Тикаль, Гватемала",
+   "Temple I, Tikal, Guatemala"
+  ],
+  "title": "Tikal, Temple I (15773012637)",
+  "author": "Arian Zwegers from Brussels, Belgium",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Tikal,_Temple_I_(15773012637).jpg"
  },
  {
-  "file": "australia3.jpg",
-  "place": "Сиднейская опера вечером",
-  "title": "Sydney Opera House 2018-08-22 hires",
-  "author": "Cabrils",
+  "key": "promise2",
+  "place": [
+   "Древние оливы Гефсиманского сада",
+   "Ancient olives of Gethsemane"
+  ],
+  "title": "Оld Olive trees in the Garden of Gethsemane, 06",
+  "author": "Beko",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "url": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_2018-08-22_hires.jpg"
+  "url": "https://commons.wikimedia.org/wiki/File:%D0%9Eld_Olive_trees_in_the_Garden_of_Gethsemane,_06.jpg"
+ },
+ {
+  "key": "promise3",
+  "place": [
+   "Вулкан Консепсьон, Никарагуа",
+   "Concepción volcano, Nicaragua"
+  ],
+  "title": "Concepcion volcano in Nicaragua 2012",
+  "author": "m.a.r.c.",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Concepcion_volcano_in_Nicaragua_2012.jpg"
+ },
+ {
+  "key": "benjamin1",
+  "place": [
+   "Храм V, Тикаль, Гватемала",
+   "Temple V, Tikal, Guatemala"
+  ],
+  "title": "Tikal Temple V - Guatemala",
+  "author": "Erica Kuschel derivative work: MrPanyGoff",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Tikal_Temple_V_-_Guatemala.jpg"
+ },
+ {
+  "key": "benjamin2",
+  "place": [
+   "Озеро Атитлан, Гватемала",
+   "Lake Atitlán, Guatemala"
+  ],
+  "title": "Lake Atitlán",
+  "author": "Teomancimit",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Lake_Atitl%C3%A1n.jpg"
+ },
+ {
+  "key": "benjamin3",
+  "place": [
+   "Митла, Мексика",
+   "Mitla, Mexico"
+  ],
+  "title": "Mitla 2",
+  "author": "Joeldesalvatierra",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Mitla_2.jpg"
+ },
+ {
+  "key": "mission1",
+  "place": [
+   "Развалины Митлы, Мексика",
+   "Ruins of Mitla, Mexico"
+  ],
+  "title": "Zona Arqueológica Mitla 2",
+  "author": "Mauriciosalinasmoreno",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Zona_Arqueol%C3%B3gica_Mitla_2.JPG"
+ },
+ {
+  "key": "mission2",
+  "place": [
+   "Поле в начале лета",
+   "Field in early summer"
+  ],
+  "title": "Wheat field in early summer",
+  "author": "Lars Krogh Berg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Wheat_field_in_early_summer.jpg"
+ },
+ {
+  "key": "mission3",
+  "place": [
+   "Пшеница у горы Витоша, Болгария",
+   "Wheat near Vitosha, Bulgaria"
+  ],
+  "title": "WheatfieldVitosha2",
+  "author": "Венцислав Кърцелин",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:WheatfieldVitosha2.jpg"
+ },
+ {
+  "key": "captain1",
+  "place": [
+   "Радуга над горами",
+   "Rainbow over the mountains"
+  ],
+  "title": "Saile Gewitterstimmung",
+  "author": "Werner Singer",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Saile_Gewitterstimmung.jpg"
+ },
+ {
+  "key": "captain2",
+  "place": [
+   "Северный акрополь, Тикаль, Гватемала",
+   "North Acropolis, Tikal, Guatemala"
+  ],
+  "title": "Tikal Temple 34 (5D-34), North Acropolis",
+  "author": "Simon Burchell",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Tikal_Temple_34_(5D-34),_North_Acropolis.jpg"
+ },
+ {
+  "key": "captain3",
+  "place": [
+   "Рассвет в горах Аннапурна, Непал",
+   "Sunrise in the Annapurna range, Nepal"
+  ],
+  "title": "Sunrays touches diety at Annapurna mountain range.",
+  "author": "Pranaya mulepati",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sunrays_touches_diety_at_Annapurna_mountain_range..jpg"
+ },
+ {
+  "key": "sign1",
+  "place": [
+   "Закат, Пальма-де-Мальорка",
+   "Sunset, Palma de Mallorca"
+  ],
+  "title": "Platja de s'Arenal (Palma) - 8",
+  "author": "MARIA ROSA FERRE ✿",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Platja_de_s'Arenal_(Palma)_-_8.jpg"
+ },
+ {
+  "key": "sign2",
+  "place": [
+   "Стены Митлы, Мексика",
+   "Walls of Mitla, Mexico"
+  ],
+  "title": "Grecas mitla",
+  "author": "Lsalgador82",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Grecas_mitla.JPG"
+ },
+ {
+  "key": "sign3",
+  "place": [
+   "Млечный Путь над Нанга-Парбат, Пакистан",
+   "Milky Way over Nanga Parbat, Pakistan"
+  ],
+  "title": "Milky Way Galaxy shimmering over Nanga Parbat, Pakistan",
+  "author": "Pervisha Khan (Khanumsays)",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Milky_Way_Galaxy_shimmering_over_Nanga_Parbat,_Pakistan.jpg"
+ },
+ {
+  "key": "visit1",
+  "place": [
+   "Лучи над Флитвит-Пайк, Англия",
+   "Sunbeams on Fleetwith Pike, England"
+  ],
+  "title": "Sunbeams on Fleetwith Pike - geograph.org.uk - 974000",
+  "author": "Andy Beecroft",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sunbeams_on_Fleetwith_Pike_-_geograph.org.uk_-_974000.jpg"
+ },
+ {
+  "key": "visit2",
+  "place": [
+   "Ячменное поле, Северная Ирландия",
+   "Barley field, Northern Ireland"
+  ],
+  "title": "Barley field, Scrabo near Newtownards - geograph.org.uk - 1398742",
+  "author": "Albert Bridge",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Barley_field,_Scrabo_near_Newtownards_-_geograph.org.uk_-_1398742.jpg"
+ },
+ {
+  "key": "visit3",
+  "place": [
+   "Лучи у перевала Флюэла, Швейцария",
+   "Sunrays near Flüela Pass, Switzerland"
+  ],
+  "title": "Sunrays close to Flüelapass (15029760840)",
+  "author": "François Bianco",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sunrays_close_to_Fl%C3%BCelapass_(15029760840).jpg"
+ },
+ {
+  "key": "cumorah1",
+  "place": [
+   "Лучи солнца над морем",
+   "Sun rays on the sea"
+  ],
+  "title": "Sun rays on the sea",
+  "author": "Spicydilip",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sun_rays_on_the_sea.jpg"
+ },
+ {
+  "key": "cumorah2",
+  "place": [
+   "Млечный Путь над горами Чисос, Техас",
+   "Milky Way over the Chisos Mountains, Texas"
+  ],
+  "title": "Chisos Mountains Milky Way August 2018",
+  "author": "Viktorwills",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Chisos_Mountains_Milky_Way_August_2018.jpg"
+ },
+ {
+  "key": "cumorah3",
+  "place": [
+   "Осенний лес, Джорджия, США",
+   "Autumn forest, Georgia, USA"
+  ],
+  "title": "Chattahoochee Nature Center - fall light through the trees",
+  "author": "muffinn from Worcester, UK",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Chattahoochee_Nature_Center_-_fall_light_through_the_trees.jpg"
+ },
+ {
+  "key": "v1",
+  "place": [
+   "Вади-Рам, Иордания",
+   "Wadi Rum, Jordan"
+  ],
+  "title": "Wadi Rum 078",
+  "author": "Zairon",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Wadi_Rum_078.JPG"
+ },
+ {
+  "key": "v2",
+  "place": [
+   "Цветущий луг и оливы",
+   "Flowering meadow and olive trees"
+  ],
+  "title": "Fiori gialli, sasi e ulivi",
+  "author": "Sarabrag",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fiori_gialli,_sasi_e_ulivi.jpg"
+ },
+ {
+  "key": "v3",
+  "place": [
+   "Арка Деликат, Юта",
+   "Delicate Arch, Utah"
+  ],
+  "title": "Delicate Milky Way (17168205053)",
+  "author": "PiConsti",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Delicate_Milky_Way_(17168205053).jpg"
+ },
+ {
+  "key": "v4",
+  "place": [
+   "Туманное утро в лесу Дьюка, США",
+   "Misty morning in Duke Forest, USA"
+  ],
+  "title": "Duke Forest misty morning h",
+  "author": "Dcrjsr",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Duke_Forest_misty_morning_h.jpg"
+ },
+ {
+  "key": "v5",
+  "place": [
+   "Лучи в секвойевом лесу, Калифорния",
+   "Sunbeams in a redwood forest, California"
+  ],
+  "title": "In the California redwood forests of N Calif. on Hwy 101 - sun rays in the fog (11410840326)",
+  "author": "Murray Foubister",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:In_the_California_redwood_forests_of_N_Calif._on_Hwy_101_-_sun_rays_in_the_fog_(11410840326).jpg"
+ },
+ {
+  "key": "v6",
+  "place": [
+   "Озеро Атитлан, Гватемала",
+   "Lake Atitlán, Guatemala"
+  ],
+  "title": "Atitlan2015a 05",
+  "author": "Nerdoguate",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Atitlan2015a_05.jpg"
+ },
+ {
+  "key": "v7",
+  "place": [
+   "Молнии над островом Падре, Техас",
+   "Lightning over Padre Island, Texas"
+  ],
+  "title": "Lightning over Padre Island",
+  "author": "blahidontreallycare",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Lightning_over_Padre_Island.jpg"
+ },
+ {
+  "key": "v8",
+  "place": [
+   "Семук-Чампей, Гватемала",
+   "Semuc Champey, Guatemala"
+  ],
+  "title": "Semuc Champey 2",
+  "author": "Betipá",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Semuc_Champey_2.jpg"
+ },
+ {
+  "key": "v9",
+  "place": [
+   "Тропа через пшеничное поле, Англия",
+   "Path through a wheat field, England"
+  ],
+  "title": "The Greensand Way passes through a wheat field, east of Shipbourne - geograph.org.uk - 1364058",
+  "author": "Nigel Chadwick",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:The_Greensand_Way_passes_through_a_wheat_field,_east_of_Shipbourne_-_geograph.org.uk_-_1364058.jpg"
+ },
+ {
+  "key": "v10",
+  "place": [
+   "Кукурузное поле, Огайо",
+   "Corn field, Ohio"
+  ],
+  "title": "Saint Henry, Ohio as viewed across a corn field near OH-119",
+  "author": "Nheyob",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Saint_Henry,_Ohio_as_viewed_across_a_corn_field_near_OH-119.jpg"
+ },
+ {
+  "key": "v11",
+  "place": [
+   "Солнце сквозь листву, Ахмадабад, Индия",
+   "Sun through the leaves, Ahmedabad, India"
+  ],
+  "title": "Fresh Sun Rays between trees Law Garden, Ahmedabad",
+  "author": "Maulik Joshi",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fresh_Sun_Rays_between_trees_Law_Garden,_Ahmedabad.JPG"
+ },
+ {
+  "key": "v12",
+  "place": [
+   "Пшеничные поля, Эссекс, Англия",
+   "Wheat fields, Essex, England"
+  ],
+  "title": "Wheat fields east of Tolleshunt d'Arcy",
+  "author": "Rwendland",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Wheat_fields_east_of_Tolleshunt_d'Arcy.JPG"
+ },
+ {
+  "key": "v13",
+  "place": [
+   "После грозы, Каланки, Франция",
+   "After the storm, Calanques, France"
+  ],
+  "title": "Calanques2014thunderstorm-1",
+  "author": "Sylvie Lainé",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Calanques2014thunderstorm-1.jpeg"
+ },
+ {
+  "key": "v14",
+  "place": [
+   "Водопад в парке Летчворт, Нью-Йорк",
+   "Falls in Letchworth State Park, New York"
+  ],
+  "title": "Letchworth State Park Middle Falls 2002",
+  "author": "Andreas F. Borchert",
+  "license": "CC BY-SA 3.0 de",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "url": "https://commons.wikimedia.org/wiki/File:Letchworth_State_Park_Middle_Falls_2002.jpeg"
+ },
+ {
+  "key": "v15",
+  "place": [
+   "Млечный Путь над Рио-Гранде, Техас",
+   "Milky Way over the Rio Grande, Texas"
+  ],
+  "title": "Rio Grande Village Nature Trail Milky Way in August, 2018",
+  "author": "Viktorwills",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Rio_Grande_Village_Nature_Trail_Milky_Way_in_August,_2018.jpg"
+ },
+ {
+  "key": "v16",
+  "place": [
+   "Туман в горах Нью-Ривер, США",
+   "Fog in the New River mountains, USA"
+  ],
+  "title": "New-river-mountains-fog - West Virginia - ForestWander",
+  "author": "ForestWander",
+  "license": "CC BY-SA 3.0-us",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+  "url": "https://commons.wikimedia.org/wiki/File:New-river-mountains-fog_-_West_Virginia_-_ForestWander.jpg"
+ },
+ {
+  "key": "v17",
+  "place": [
+   "Водопад Мисоль-Ха, Мексика",
+   "Misol-Ha waterfall, Mexico"
+  ],
+  "title": "Rio Misol-Ha, Salto de Agua, Chiapas- Misol-Ha river (21271263374)",
+  "author": "Comisión Mexicana de Filmaciones from México D. F., México",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Rio_Misol-Ha,_Salto_de_Agua,_Chiapas-_Misol-Ha_river_(21271263374).jpg"
+ },
+ {
+  "key": "v18",
+  "place": [
+   "Оливы Гефсиманского сада",
+   "Olive trees of Gethsemane"
+  ],
+  "title": "Holy Land 2016 P0994 Gethsemane olive trees",
+  "author": "Fallaner",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Holy_Land_2016_P0994_Gethsemane_olive_trees.jpg"
+ },
+ {
+  "key": "v19",
+  "place": [
+   "Солнце в тумане над Юконом, Канада",
+   "Sun in the ice fog, Yukon River, Canada"
+  ],
+  "title": "Sun dogs and ice fog on the Yukon River (8717073188)",
+  "author": "Anthony DeLorenzo from Whitehorse, Yukon, Canada",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sun_dogs_and_ice_fog_on_the_Yukon_River_(8717073188).jpg"
+ },
+ {
+  "key": "v20",
+  "place": [
+   "Луч над озером Лох-Ливен, Шотландия",
+   "Sunbeam over Loch Leven, Scotland"
+  ],
+  "title": "Sunbeam over Loch Leven - geograph.org.uk - 279459",
+  "author": "Dumgoyach",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sunbeam_over_Loch_Leven_-_geograph.org.uk_-_279459.jpg"
+ },
+ {
+  "key": "v21",
+  "place": [
+   "Лесная тропа, Миссури",
+   "Forest boardwalk, Missouri"
+  ],
+  "title": "Big Oak Tree State Park Boardwalk",
+  "author": "Knowledgeum",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Big_Oak_Tree_State_Park_Boardwalk.JPG"
+ },
+ {
+  "key": "v22",
+  "place": [
+   "Одинокое дерево, озеро Лох-Бег",
+   "Lone tree in Lough Beg"
+  ],
+  "title": "A lone tree in Lough Beg - geograph-2705197",
+  "author": "Kenneth Allen",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:A_lone_tree_in_Lough_Beg_-_geograph-2705197.jpg"
+ },
+ {
+  "key": "v23",
+  "place": [
+   "Одинокий луч, Флитвит-Пайк, Англия",
+   "Solitary sunbeam on Fleetwith Pike, England"
+  ],
+  "title": "Solitary Sunbeam on Fleetwith Pike - geograph.org.uk - 973441",
+  "author": "Andy Beecroft",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Solitary_Sunbeam_on_Fleetwith_Pike_-_geograph.org.uk_-_973441.jpg"
+ },
+ {
+  "key": "v24",
+  "place": [
+   "Скалы Порткерно, Англия",
+   "Cliffs at Porthcurno, England"
+  ],
+  "title": "Stormy seas at Porthcurno - geograph.org.uk - 1404317",
+  "author": "Trish Steel",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Stormy_seas_at_Porthcurno_-_geograph.org.uk_-_1404317.jpg"
+ },
+ {
+  "key": "v25",
+  "place": [
+   "Солнечные лучи над водой",
+   "Sun rays over the water"
+  ],
+  "title": "Reflections or sunrays",
+  "author": "Spicydilip",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Reflections_or_sunrays.jpg"
+ },
+ {
+  "key": "v26",
+  "place": [
+   "Озеро Атитлан, Гватемала",
+   "Lake Atitlán, Guatemala"
+  ],
+  "title": "Atitlan-Panajachel",
+  "author": "Martin Ichilevici de Oliveira",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Atitlan-Panajachel.JPG"
+ },
+ {
+  "key": "v27",
+  "place": [
+   "Солнечные лучи над берегом",
+   "Sunbeams over the shore"
+  ],
+  "title": "Sunbeams (6604714885)",
+  "author": "Nigel Howe from Sydney, Australia",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sunbeams_(6604714885).jpg"
+ },
+ {
+  "key": "v28",
+  "place": [
+   "Каскад Агуа-Асуль, Мексика",
+   "Agua Azul cascade, Mexico"
+  ],
+  "title": "Minicascada de Agua Azul",
+  "author": "Giovanni Alfredo Garciliano Diaz",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Minicascada_de_Agua_Azul.jpg"
+ },
+ {
+  "key": "v29",
+  "place": [
+   "Туман на реке Теннесси, США",
+   "Fog on the Tennessee River, USA"
+  ],
+  "title": "Foggy Tennessee River Scene Decorated by Lone Tree",
+  "author": "Scott Basford",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Foggy_Tennessee_River_Scene_Decorated_by_Lone_Tree.JPG"
+ },
+ {
+  "key": "v30",
+  "place": [
+   "Одинокое дерево, Драмбег",
+   "Lone tree, Drumbeg"
+  ],
+  "title": "Lone tree, Drumbeg 2005",
+  "author": "Braveheart",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Lone_tree,_Drumbeg_2005.jpg"
+ },
+ {
+  "key": "v31",
+  "place": [
+   "Радуга над океаном, Виктория, Австралия",
+   "Rainbow over the ocean, Victoria, Australia"
+  ],
+  "title": "Gibson Steps rainbow and wave Great Ocean Road",
+  "author": "SkareMedia",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Gibson_Steps_rainbow_and_wave_Great_Ocean_Road.jpg"
+ },
+ {
+  "key": "v32",
+  "place": [
+   "Свет над холмами",
+   "Light over the hills"
+  ],
+  "title": "Sun light through hills",
+  "author": "Deepak1628",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sun_light_through_hills.jpg"
+ },
+ {
+  "key": "v33",
+  "place": [
+   "Тропа среди секвой, Калифорния",
+   "Big Trees Trail, Sequoia National Park"
+  ],
+  "title": "The Big Trees Trail, Sequoia National Park",
+  "author": "Pimlico27",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:The_Big_Trees_Trail,_Sequoia_National_Park.jpg"
  }
 ]

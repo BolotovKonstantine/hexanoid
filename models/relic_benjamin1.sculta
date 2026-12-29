@@ -1,0 +1,5 @@
+# Башня Вениамина
+tower = extrude2d([(-0.55, -0.9), (0.55, -0.9), (0.38, 0.45), (-0.38, 0.45)], -0.38, 0.38) | flat() | mat("sand", color=(0.93, 0.76, 0.45), metallic=0, roughness=0.65)
+top = box(1.0, 0.14, 0.95, at=(0, 0.5, 0)) | add(union([box(0.16, 0.2, 0.9, at=(x, 0.66, 0)) for x in [-0.4, -0.13, 0.13, 0.4]])) | flat() | mat("stone", color=(0.66, 0.64, 0.60), metallic=0, roughness=0.7)
+steps = union([box(0.5, 0.09, 0.12, at=(0, -0.8 + 0.2*i, 0.42)) for i in range(6)]) | flat() | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)
+flag = cyl(0.035, 0.55, segs=8, axis=y, at=(0, 0.85, 0)) | flat() | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)

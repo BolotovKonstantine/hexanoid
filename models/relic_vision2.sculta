@@ -1,0 +1,5 @@
+# Железный прут
+rod = cyl(0.12, 2.0, segs=16, axis=x, at=(0, 0.18, 0)) | smooth(35) | mat("iron", color=(0.42, 0.45, 0.50), metallic=0.85, roughness=0.3)
+knobs = union([sphere(0.2, segs=14, rings=8) | move(x, 0.18, 0) for x in [-1.0, 1.0]]) | add(union([torus(0.14, 0.05, segs=16, rings=8) | rot(0, 90, 0) | move(x, 0.18, 0) for x in [-0.55, 0.55]])) | smooth(50) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+posts = union([cyl(0.08, 0.85, segs=12, axis=y, at=(x, -0.32, 0)) for x in [-0.55, 0.55]]) | smooth(35) | mat("iron", color=(0.42, 0.45, 0.50), metallic=0.85, roughness=0.3)
+bank = sphere(0.8, segs=20, rings=10) | scale(1.2, 0.2, 0.5) | move(0, -0.76, 0) | smooth(50) | mat("leaf", color=(0.16, 0.58, 0.26), metallic=0, roughness=0.45)

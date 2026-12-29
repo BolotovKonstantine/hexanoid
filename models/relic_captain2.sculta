@@ -1,0 +1,4 @@
+# Нагрудник
+plate = extrude2d([(-0.5, 0.85), (-0.24, 0.62), (0.24, 0.62), (0.5, 0.85), (0.82, 0.55), (0.66, 0.1), (0.6, -0.6), (0, -0.88), (-0.6, -0.6), (-0.66, 0.1), (-0.82, 0.55)], -0.14, 0.14) | bevel(all, 0.05, segs=1) | flat() | mat("bronze", color=(0.80, 0.48, 0.22), metallic=0.85, roughness=0.25)
+ribs = union([box(w, 0.09, 0.07, at=(0, y, 0.15)) for (w, y) in [(1.2, 0.36), (1.2, 0.14)]]) | flat() | mat("bronze", color=(0.80, 0.48, 0.22), metallic=0.85, roughness=0.25)
+trim = union([box(1.15, 0.07, 0.06, at=(0, y, 0.15)) for y in [-0.18, -0.42]]) | add(cyl(0.13, 0.1, segs=16, at=(0, -0.02, 0.18))) | smooth(35) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)

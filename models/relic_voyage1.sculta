@@ -1,0 +1,6 @@
+# Лиахона
+ball = sphere(0.72, segs=30, rings=20) | smooth(60) | mat("bronze", color=(0.80, 0.48, 0.22), metallic=0.85, roughness=0.25)
+ribs = torus(0.74, 0.05, segs=36, rings=8) | add(torus(0.74, 0.05, segs=36, rings=8) | rot(0, 90, 0)) | add(torus(0.5, 0.05, segs=30, rings=8) | move(0, 0, 0.54)) | smooth(50) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+dial = cyl(0.42, 0.08, segs=28, at=(0, 0, 0.72)) | smooth(35) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
+spindles = extrude2d([(-0.05, -0.3), (0.05, -0.3), (0, 0.36)], 0.77, 0.81) | rot(0, 0, -30) | add(extrude2d([(-0.04, -0.2), (0.04, -0.2), (0, 0.26)], 0.77, 0.81) | rot(0, 0, 80)) | flat() | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.25)
+foot = cone(0.4, 0.22, 0.25, segs=20) | rot(-90, 0, 0) | move(0, -0.84, 0) | smooth(35) | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)

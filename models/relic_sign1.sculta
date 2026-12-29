@@ -1,0 +1,4 @@
+# Столп огня
+logs = cyl(0.13, 1.5, segs=10, axis=x, at=(0, -0.8, 0.1)) | rot(0, 0, 0) | add(cyl(0.12, 1.2, segs=10, axis=x) | rot(0, 25, 0) | move(0, -0.72, -0.05)) | smooth(35) | mat("bark", color=(0.36, 0.22, 0.13), metallic=0, roughness=0.7)
+outer = revolve([(0, -0.8), (0.45, -0.65), (0.58, -0.25), (0.4, 0.25), (0.22, 0.6), (0, 1.02)], segs=16) | rot(-90, 0, 0) | smooth(50) | mat("fire", color=(1.0, 0.45, 0.08), metallic=0, roughness=0.2, emissive=(0.85, 0.25, 0.02))
+inner = revolve([(0, -0.6), (0.28, -0.5), (0.34, -0.25), (0.2, 0.1), (0, 0.45)], segs=14) | rot(-90, 0, 0) | move(0, -0.05, 0.32) | smooth(50) | mat("glow", color=(1.0, 0.95, 0.75), metallic=0, roughness=0.1, emissive=(0.9, 0.78, 0.4))

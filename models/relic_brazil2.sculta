@@ -1,5 +1,0 @@
-# Пандейро
-hoop = pipe(0.82, 0.7, 0.3) | cut(box(0.26, 0.4, 0.16, at=(0, 0.78, 0)) | rot(0, 0, 0)) | smooth(35) | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)
-skin = cyl(0.71, 0.16, segs=32) | smooth(35) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
-bells = union([cyl(0.15, 0.06, segs=14, axis=y) | move(0, 0.84, 0) | rot(0, 0, 60*i) for i in range(6)]) | smooth(35) | mat("silver", color=(0.86, 0.88, 0.92), metallic=0.9, roughness=0.2)
-star = union([box(0.8, 0.12, 0.2) | rot(0, 0, 60*i) for i in range(3)]) | flat() | mat("leaf", color=(0.16, 0.58, 0.26), metallic=0, roughness=0.45)

@@ -1,4 +1,0 @@
-# Молот Тора
-head = box(1.3, 0.56, 0.5, at=(0, 0.4, 0)) | bevel(all, 0.1, segs=1) | flat() | mat("silver", color=(0.86, 0.88, 0.92), metallic=0.9, roughness=0.2)
-grip = cyl(0.12, 1.0, segs=14, axis=y, at=(0, -0.3, 0)) | smooth(35) | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)
-trim = torus(0.14, 0.05, segs=16, rings=8) | move(0, -0.88, 0) | add(box(0.14, 0.6, 0.56, at=(-0.4, 0.4, 0))) | add(box(0.14, 0.6, 0.56, at=(0.4, 0.4, 0))) | flat() | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)

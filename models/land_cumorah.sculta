@@ -1,0 +1,7 @@
+# Холм Кумора и листы
+hill = sphere(3.4, segs=26, rings=16) | scale(1.1, 0.75, 0.62) | intersect(box(9, 9, 5, at=(0, 0, 2.5))) | smooth(50) | mat("leaf", color=(0.16, 0.58, 0.26), metallic=0, roughness=0.45)
+box1 = box(1.7, 1.1, 0.9, at=(0, -0.9, 2.05)) | flat() | mat("stone", color=(0.66, 0.64, 0.60), metallic=0, roughness=0.7)
+plates = union([box(1.1, 0.8, 0.08, at=(0, -0.95, 2.56 + 0.12*i)) for i in range(4)]) | flat() | mat("treasure", color=(1.0, 0.74, 0.24), metallic=0.85, roughness=0.2)
+lid = box(1.8, 0.2, 1.2) | rot(-25, 0, 0) | move(0, -0.1, 2.9) | flat() | mat("slate", color=(0.24, 0.29, 0.38), metallic=0.1, roughness=0.3)
+trunks = union([cyl(0.13, 0.8, segs=8, at=(x, y, z)) for (x, y, z) in [(-2.2, 0, 1.6), (2.2, 0.1, 1.6), (-1.4, 0.9, 1.9), (1.5, 0.9, 1.9)]]) | flat() | mat("bark", color=(0.36, 0.22, 0.13), metallic=0, roughness=0.7)
+trees = union([cone(0.6, 0.03, 1.6, segs=10) | move(x, y, z) for (x, y, z) in [(-2.2, 0, 2.6), (2.2, 0.1, 2.6), (-1.4, 0.9, 2.9), (1.5, 0.9, 2.9)]]) | flat() | mat("olive", color=(0.45, 0.55, 0.28), metallic=0, roughness=0.5)

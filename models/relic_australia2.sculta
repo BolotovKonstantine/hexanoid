@@ -1,4 +1,0 @@
-# Черепаха
-shell = sphere(0.58, segs=24, rings=14) | scale(1, 1.15, 0.5) | smooth(60) | mat("leaf", color=(0.16, 0.58, 0.26), metallic=0, roughness=0.45)
-body = sphere(0.24, segs=16, rings=10) | move(0, 0.82, 0) | add(union([sphere(0.24, segs=14, rings=8) | scale(1.5, 0.7, 0.4) | rot(0, 0, s*a) | move(s*0.62, y, -0.04) for s in [-1, 1] for (y, a) in [(0.42, 35), (-0.46, -40)]])) | smooth(60) | mat("orange", color=(0.96, 0.52, 0.12), metallic=0.05, roughness=0.25)
-dots = union([cyl(0.09, 0.2, segs=12) | move(0.3*cos(pi*i/3), 0.34*sin(pi*i/3), 0.2) for i in range(6)]) | add(cyl(0.13, 0.2, segs=12, at=(0, 0, 0.24))) | smooth(35) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)

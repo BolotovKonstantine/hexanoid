@@ -1,0 +1,6 @@
+# Вихрь
+rings = union([torus(r, 0.13, segs=26, rings=8) | rot(82, 0, 0) | move(x, y, 0) for (r, x, y) in [(1.0, 0, 0.95), (0.8, 0.08, 0.6), (0.6, -0.05, 0.25), (0.42, 0.06, -0.1), (0.27, 0, -0.42), (0.15, 0.03, -0.72)]]) | smooth(60) | mat("grey", color=(0.55, 0.56, 0.60), metallic=0, roughness=0.4)
+core = cone(0.08, 0.7, 1.9, segs=18) | rot(-90, 0, 0) | move(0, 0.05, -0.1) | smooth(50) | mat("slate", color=(0.24, 0.29, 0.38), metallic=0.1, roughness=0.3)
+bits = union([box(0.2, 0.12, 0.1) | rot(0, 0, a) | move(x, y, 0.4) for (x, y, a) in [(-0.95, 0.35, 20), (0.95, 0.2, -30), (-0.6, -0.4, 50)]]) | flat() | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)
+eyes = sphere(0.12, segs=14, rings=8) | move(-0.26, 0.45, 0.75) | add(sphere(0.12, segs=14, rings=8) | move(0.26, 0.45, 0.75)) | smooth(60) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
+pupils = sphere(0.066, segs=10, rings=6) | move(-0.26, 0.45, 0.836) | add(sphere(0.066, segs=10, rings=6) | move(0.26, 0.45, 0.836)) | smooth(60) | mat("dark", color=(0.10, 0.11, 0.14), metallic=0.1, roughness=0.25)

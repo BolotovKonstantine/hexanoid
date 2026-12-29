@@ -1,0 +1,5 @@
+# Корабль Нефия
+hull = extrude2d([(-1.0, -0.12), (-0.7, -0.68), (0.7, -0.68), (1.02, -0.05), (0.75, -0.2), (-0.72, -0.2)], -0.3, 0.3) | flat() | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)
+mast = cyl(0.055, 1.5, segs=10, axis=y, at=(0, 0.3, 0)) | add(cyl(0.04, 1.15, segs=8, axis=x, at=(0, 0.88, 0.05))) | smooth(35) | mat("bark", color=(0.36, 0.22, 0.13), metallic=0, roughness=0.7)
+sail = extrude2d([(-0.52, 0.86), (-0.6, 0.0), (0.6, 0.0), (0.52, 0.86)], 0.04, 0.12) | flat() | mat("cloth", color=(0.90, 0.82, 0.66), metallic=0, roughness=0.7)
+wave = union([sphere(0.24, segs=14, rings=8) | scale(1.2, 0.5, 1.6) | move(x, -0.76, 0) for x in [-0.8, -0.4, 0, 0.4, 0.8]]) | smooth(50) | mat("sea", color=(0.06, 0.42, 0.58), metallic=0.05, roughness=0.15)

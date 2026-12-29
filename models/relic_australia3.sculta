@@ -1,4 +1,0 @@
-# Диджериду
-pipe1 = cone(0.24, 0.13, 2.0, segs=20) | rot(-90, 0, 0) | rot(0, 0, -35) | smooth(35) | mat("wood", color=(0.52, 0.29, 0.14), metallic=0, roughness=0.5)
-rings = union([cyl(r, 0.14, segs=20, axis=y, at=(0, yy, 0)) for (r, yy) in [(0.255, -0.72), (0.235, -0.35), (0.205, 0.1), (0.175, 0.5)]]) | rot(0, 0, -35) | smooth(35) | mat("orange", color=(0.96, 0.52, 0.12), metallic=0.05, roughness=0.25)
-dots = union([sphere(0.05, segs=8, rings=6) | move(0, -0.55 + 0.42*i, 0.23 - 0.025*i) for i in range(4)]) | rot(0, 0, -35) | smooth(60) | mat("white", color=(0.96, 0.94, 0.89), metallic=0, roughness=0.3)
