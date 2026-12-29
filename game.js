@@ -235,22 +235,27 @@ function lay(i) {
     if (LEVELS[i + 1]) develop(i + 1).catch(() => { delete prints[i + 1]; });
   }).catch(() => { delete prints[i]; if (shown === i) shown = -1; });
 }
-// Стих на поле: слова проступают по мере того, как разбиваются блоки
+// Стих на поле: слова проступают по мере того, как разбиваются блоки, ещё по слову дают сбитые противники.
+// Точка в конце считается отдельным словом. Когда она открыта, стих виден целиком и начинается сбор сокровищ
+const PACE = 0.9; // стих открывается целиком, когда разбито столько блоков, даже если противников не сбивали
+const wordsOf = l => [...l[T('ru', 'en')].replace(/\.$/, '').split(' '), '.'];
+const openWords = n => Math.min(n, Math.floor(n * (1 - bricks.filter(b => !b.solid).length / (G.total || 1)) / PACE + 1e-6) + G.words);
+const verseOpen = () => { const n = wordsOf(LEVELS[G.level]).length; return openWords(n) >= n; };
 const page = document.createElement('canvas'), ink = page.getContext('2d'), pageTex = new THREE.CanvasTexture(page);
 page.width = 1380; page.height = 580; pageTex.colorSpace = THREE.SRGBColorSpace;
 const leafMesh = new THREE.Mesh(new THREE.PlaneGeometry(23, 23 * page.height / page.width), new THREE.MeshBasicMaterial({ map: pageTex, transparent: true, depthWrite: false, opacity: 0.92 }));
 leafMesh.position.set(0, -6.5, -0.62); scene.add(leafMesh);
 let written = '';
 function writeVerse(force) {
-  const l = LEVELS[G.level], words = l[T('ru', 'en')].split(' '), left = bricks.filter(b => !b.solid).length;
-  const open = G.demo ? 0 : Math.floor(words.length * (1 - left / (G.total || 1)) + 1e-6), id = [l.key, lang, open, G.demo].join();
+  const l = LEVELS[G.level], words = wordsOf(l), fin = G.state === 'finale' || G.state === 'clear' || (G.state === 'pause' && before === 'finale');
+  const open = G.demo ? 0 : fin ? words.length : openWords(words.length), wait = fin && G.state !== 'clear' ? treasureLeft() ? Math.max(1, Math.ceil(LOOT_T - G.t)) : G.t > READ_T ? -1 : 0 : 0, id = [l.key, lang, open, G.demo, wait].join();
   if (id === written && !force) return;
   written = id; leafMesh.visible = !G.demo;
   const font = s => `700 ${s}px "Golos Text", system-ui, sans-serif`, W0 = page.width - 40;
   let size = 76, lines = [];
   for (; size > 26; size -= 2) {
     ink.font = font(size); lines = [[]]; let x = 0; const gap = ink.measureText(' ').width;
-    words.forEach((w, i) => { const m = ink.measureText(w).width; if (x + m > W0) { lines.push([]); x = 0; } lines.at(-1).push([i, w, x, m]); x += m + gap; });
+    words.forEach((w, i) => { const m = ink.measureText(w).width; if (w === '.' && i === words.length - 1) { lines.at(-1).push([i, w, x - gap, m]); return; } if (x + m > W0) { lines.push([]); x = 0; } lines.at(-1).push([i, w, x, m]); x += m + gap; });
     if ((lines.length + 1) * size * 1.32 < page.height - 20) break;
   }
   ink.clearRect(0, 0, page.width, page.height); ink.textBaseline = 'alphabetic';
@@ -259,11 +264,11 @@ function writeVerse(force) {
     const last = row.at(-1), dx = (page.width - last[2] - last[3]) / 2;
     for (const [i, w, x, m] of row) {
       if (i < open) { ink.shadowColor = '#000c'; ink.shadowBlur = 10; ink.shadowOffsetY = 3; ink.fillStyle = i === open - 1 && open < words.length ? '#ffd774' : '#fff3d2'; ink.fillText(w, dx + x, y); }
-      else { ink.shadowColor = '#0006'; ink.shadowBlur = 4; ink.shadowOffsetY = 1; ink.fillStyle = '#fff3d255'; ink.fillRect(dx + x + 2, y - 2, m - 4, 4); }
+      else { ink.shadowColor = '#0006'; ink.shadowBlur = 4; ink.shadowOffsetY = 1; ink.fillStyle = '#fff3d255'; ink.fillRect(dx + x + 2, y - 2, Math.max(4, m - 4), 4); }
     }
     y += h;
   }
-  ink.shadowBlur = 6; ink.fillStyle = '#ffd774'; ink.font = font(Math.max(34, size * 0.62)); ink.textAlign = 'center'; ink.fillText(tr(l.at), page.width / 2, y); ink.textAlign = 'left';
+  ink.shadowBlur = 6; ink.fillStyle = '#ffd774'; ink.font = font(Math.max(34, size * 0.62)); ink.textAlign = 'center'; ink.fillText(tr(l.at) + (wait > 0 ? `. ${T('Ловите сокровища', 'Catch the treasures')}: ${wait}` : wait ? `. ${TOUCH ? T('Дальше: коснитесь экрана', 'Next: tap the screen') : T('Дальше: пробел', 'Next: press Space')}` : ''), page.width / 2, y); ink.textAlign = 'left';
   pageTex.needsUpdate = true;
 }
 document.fonts?.ready.then(() => writeVerse(true));
@@ -364,7 +369,7 @@ let grid = [], bricks = [], balls = [], drops = [], bolts = [], foes = [], loot 
 const keys = {};
 
 const drop3 = list => { list.forEach(o => scene.remove(o.mesh)); list.length = 0; };
-function clearField() { [...foes].forEach(dropFoe); [balls, drops, bolts, loot].forEach(drop3); }
+function clearField() { drop3(husks); [...foes].forEach(dropFoe); [balls, drops, bolts, loot].forEach(drop3); }
 function setPower(p) {
   if (G.power === 'C' && p !== 'C') balls.forEach(b => b.stuck && G.state === 'play' && launch(b));
   G.power = p; pad.goal = (p === 'E' ? 7.6 : G.curse === 'N' ? 3.1 : 5) * (1 + up('width') * 0.1); hud();
@@ -374,8 +379,8 @@ function setCurse(k) {
   G.curse = k; G.curseT = k ? CAPS[k].time : 0; setPower(k ? null : G.power);
 }
 function loadLevel(i, saved, treasure) {
-  drop3(bricks); clearField();
-  G.level = i; G.dry = 0; G.foe = 12; G.won = 0; G.net = up('net');
+  drop3(bricks); drop3(husks); clearField();
+  G.level = i; G.dry = 0; G.foe = 12; G.won = 0; G.words = 0; G.net = up('net');
   visit(LEVELS[i].chapter); lay(i);
   grid = LEVELS[i].map.map(() => Array(COLS).fill(null));
   LEVELS[i].map.forEach((row, r) => [...row].forEach((ch, c) => {
@@ -387,6 +392,7 @@ function loadLevel(i, saved, treasure) {
     grid[r][c] = b; bricks.push(b);
   }));
   G.total = saved ? LEVELS[i].map.join('').replace(/[.X]/g, '').length : bricks.filter(b => !b.solid).length;
+  if (treasure) G.words = treasure.words || 0;
   hideTreasure(saved && treasure); writeVerse();
 }
 const plain = b => !b.def.model && b.gem === undefined;
@@ -471,7 +477,7 @@ function hitBrick(b, laser) {
   points(b.ch === 'S' ? 50 * (LEVELS[G.level].hard + 1) : b.def.pts);
   if (!laser && G.curse !== 'F') G.speed = Math.min(G.speed + 0.1, topSpeed());
   if (b.ch !== 'S' && !drops.length && balls.length === 1 && Math.random() < 0.24) dropCap(b.x, b.y);
-  if (!bricks.some(q => !q.solid)) levelDone();
+  if (verseOpen()) finale();
 }
 // «Горячо»: блок с реликвией вздрагивает и искрит, когда рядом разбили соседа
 function hint(b) { b.hit = 1.6; burst(b.x, b.y, '#fff0a0', 7, 0.7); tone(1760, 0.25, 'sine', 0.05, 2300, 0.08); }
@@ -504,7 +510,7 @@ function earn(n) { if (!G.demo) { hero.k += n; G.won += n; keep(); } }
 function missLoot(l) {
   scene.remove(l.mesh); loot.splice(loot.indexOf(l), 1);
   if (!l.relic) G.slots[l.slot].got = false;
-  else if (hideRelic()) toast(T('Упущена', 'Missed'), T('Реликвия спряталась в другом блоке', 'The relic hid in another block'));
+  else if (G.state !== 'finale' && hideRelic()) toast(T('Упущена', 'Missed'), T('Реликвия спряталась в другом блоке', 'The relic hid in another block'));
   tone(220, 0.25, 'sine', 0.08, 110); hud();
 }
 function dropCap(x, y, forced) {
@@ -542,7 +548,9 @@ function hitFoe(f) {
   f.cool = 0.25; f.hit = 1;
   if (--f.hp > 0) { burst(f.x, f.y, '#fbb81f', 6, 0.4); return tone(420, 0.12, 'square', 0.05, 300); }
   burst(f.x, f.y, '#fbb81f', 16, 0.5); wave(f.x, f.y, 1); dropFoe(f);
-  points(f.big ? 400 : 150); tone(700, 0.2, 'square', 0.05, 180);
+  if (!G.demo) { G.words++; writeVerse(); burst(0, -6.5, '#ffd774', 14, 5); }
+  points(f.big ? 400 : 150); tone(700, 0.2, 'square', 0.05, 180); tune([784, 1175], 0.08, 'sine');
+  if (!G.demo && verseOpen()) finale();
 }
 const dropFoe = f => { scene.remove(f.mesh, f.mark); foes.splice(foes.indexOf(f), 1); };
 function fire() {
@@ -562,16 +570,44 @@ function lose() {
   if (!G.demo) { G.lives--; saveRun(); }
   hud();
 }
+// Стих открыт целиком: оставшиеся блоки исчезают, из них по очереди выпадают сокровища, мяч больше не нужен
+const LOOT_T = 10, READ_T = 2, husks = [];
+const treasureLeft = () => loot.length || husks.some(b => b.keep);
+function finale() {
+  if (G.state !== 'play') return;
+  if (G.demo) return levelDone();
+  setCurse(null); clearTimeout(toastT); hush();
+  G.state = 'finale'; G.t = 0; complete();
+  for (const b of balls) burst(b.x, b.y, '#ffffff', 10, 0.4);
+  drop3(balls); drop3(bolts); [...foes].forEach(dropFoe);
+  for (const d of [...drops]) if (CAPS[d.k].bad) { scene.remove(d.mesh); drops.splice(drops.indexOf(d), 1); }
+  // Пустые блоки уходят волной от центра, блоки с сокровищами по одному чуть позже
+  let n = 0;
+  for (const b of bricks) { b.keep = b === G.relic || b.gem !== undefined; b.gone = 0.2 + Math.hypot(b.x, b.y - 6) * 0.05; if (b === G.relic) b.gone = 1.1; }
+  const full = bricks.filter(b => b.keep && b !== G.relic).sort(() => Math.random() - 0.5), gap = Math.min(0.5, 2.6 / (full.length || 1));
+  for (const b of full) b.gone = 1.4 + n++ * gap;
+  husks.push(...bricks); bricks.length = 0; grid.forEach(row => row.fill(null));
+  writeVerse(); tune([523, 659, 784, 1047], 0.12, 'sine');
+}
+function clearHusks() {
+  for (const b of [...husks]) if (G.t >= b.gone) {
+    husks.splice(husks.indexOf(b), 1); scene.remove(b.mesh); burst(b.x, b.y, b.def.color, b.keep ? 11 : 4);
+    if (b === G.relic) { G.relic = null; dropLoot(b); tune([659, 831, 988, 1319], 0.08, 'sine'); }
+    if (b.gem !== undefined) { dropLoot(b, b.gem); tone(880, 0.1, 'sine', 0.06, 1100); }
+  }
+}
+// Уровень засчитан: сразу, как открылся стих, чтобы закрытая страница не отняла его
+function complete() {
+  const l = LEVELS[G.level], c = CHAPTERS[l.chapter];
+  if (!isDone(G.level)) hero.done.push(l.key);
+  if (!isCleared(l.chapter) && c.levels.every((_, n) => hero.done.includes(c.id + (n + 1)))) { hero.cleared.push(c.id); hero.run = null; G.cleared = true; } else G.cleared = false;
+  saveRun(); keep();
+}
 function levelDone() {
   G.state = 'clear'; G.t = 0; drop3(drops); drop3(bolts); [...foes].forEach(dropFoe);
   [...loot].forEach(grab); // последнее, что падало, достаётся игроку
   clearTimeout(toastT);
-  if (!G.demo) {
-    const l = LEVELS[G.level], c = CHAPTERS[l.chapter];
-    if (!isDone(G.level)) hero.done.push(l.key);
-    if (!isCleared(l.chapter) && c.levels.every((_, n) => hero.done.includes(c.id + (n + 1)))) { hero.cleared.push(c.id); hero.run = null; G.cleared = true; } else G.cleared = false;
-    saveRun(); keep(); say(tr(l.at), T('Уровень пройден', 'Level complete'));
-  }
+  if (!G.demo) { saveRun(); keep(); writeVerse(); }
   for (let i = 0; i < 4; i++) wave(rnd(-9, 9), rnd(-8, 10), 1.5);
   tune([523, 659, 784, 1047, 784, 1047], 0.09);
 }
@@ -595,7 +631,11 @@ function step(dt) {
     }
     return;
   }
-  if (G.state !== 'play' && G.state !== 'ready') return;
+  if (G.state !== 'play' && G.state !== 'ready' && G.state !== 'finale') return;
+  if (G.state === 'finale') {
+    clearHusks(); writeVerse();
+    if (G.t > LOOT_T) return levelDone();
+  }
 
   let dir = ((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) * (G.curse === 'R' ? -1 : 1);
   if (G.curse && G.state === 'play' && (G.curseT -= dt) <= 0) { if (G.curse === 'F') G.speed = Math.max(baseSpeed(), G.speed / 1.4); setCurse(null); }
@@ -616,8 +656,7 @@ function step(dt) {
   pad.x += pad.v * dt;
   if (Math.abs(pad.x) > lim) { pad.x = clamp(pad.x, -lim, lim); pad.v = 0; }
 
-  for (const b of [...balls]) moveBall(b, dt);
-  if (G.state === 'clear') return;
+  for (const b of [...balls]) { moveBall(b, dt); if (G.state === 'clear' || G.state === 'finale') return; }
   if (G.state === 'play') {
     if (G.curse !== 'F') G.speed = Math.min(G.speed + dt * 0.05, topSpeed());
     G.dry += dt;
@@ -650,7 +689,7 @@ function step(dt) {
     if (b || f || l.y > TOP) {
       scene.remove(l.mesh); bolts.splice(bolts.indexOf(l), 1);
       if (f) { f.cool = 0; hitFoe(f); } else if (b) hitBrick(b, true);
-      if (G.state === 'clear') return;
+      if (G.state === 'clear' || G.state === 'finale') return;
     }
   }
   for (const f of [...foes]) {
@@ -713,7 +752,7 @@ function moveBall(b, dt) {
     if (side) { if (b.vx * sx < 0) b.vx = -b.vx; b.x = q.x + sx * (1 + R + 0.001); }
     else { if (b.vy * sy < 0) b.vy = -b.vy; b.y = q.y + sy * (0.5 + R + 0.001); }
     hitBrick(q);
-    if (G.state === 'clear') return;
+    if (G.state === 'clear' || G.state === 'finale') return;
   }
   const f = foes.find(f => Math.hypot(f.x - b.x, f.y - b.y) < (f.big ? 1.45 : 1.05) + R);
   if (f) {
@@ -793,7 +832,7 @@ function verseCard(l) {
 const links = back => [[T('Главы', 'Chapters'), () => world(back), 1], [T('Мастерская', 'Workshop'), () => shop(back), 1]];
 function title() {
   const i = nextLevel(), l = LEVELS[i];
-  show(title, T('Золотые листы', 'Golden Plates'), `<p>${T('Арканоид по Книге Мормона. Разбивайте блоки, и на поле слово за словом проступит стих. Ловите камни и ищите спрятанную реликвию.', 'A Book of Mormon brick breaker. Break the blocks and a verse appears word by word. Catch the stones and find the hidden relic.')}</p>
+  show(title, T('Золотые листы', 'Golden Plates'), `<p>${T('Арканоид по Книге Мормона. Разбивайте блоки и сбивайте противников, и на поле слово за словом проступит стих. Ловите камни и ищите спрятанную реликвию.', 'A Book of Mormon brick breaker. Break blocks and hit foes, and a verse appears word by word. Catch the stones and find the hidden relic.')}</p>
     <p>${T('Летающих противников сбивайте мячом: касание ракеткой отнимает жизнь. Тёмные капсулы вредят.', 'Hit flying foes with the ball: touching one with the paddle costs a life. Dark capsules do harm.')}</p>` + help(),
     [[hero.done.length ? `${T('Дальше', 'Next')}: ${tr(l.name)}` : T('Играть', 'Play'), () => newGame()], ...links(title)]);
 }
@@ -853,7 +892,7 @@ function buy(id) {
 }
 let before = 'play';
 function pause() {
-  if (G.demo || !['play', 'ready', 'dying', 'clear'].includes(G.state)) return;
+  if (G.demo || !['play', 'ready', 'dying', 'finale', 'clear'].includes(G.state)) return;
   before = G.state; G.state = 'pause'; release(); paused();
 }
 function paused() {
@@ -866,6 +905,7 @@ function resume() {
 }
 function press() {
   if (G.state === 'ready') { G.state = 'play'; hush(); balls.forEach(b => b.stuck && launch(b)); }
+  else if (G.state === 'finale') { if (G.t > READ_T && !treasureLeft()) levelDone(); } // всё собрано, ждать не обязательно
   else if (G.state === 'play') {
     if (balls.some(b => b.stuck)) balls.forEach(b => b.stuck && launch(b));
     else if (G.power === 'L') fire();
@@ -996,9 +1036,9 @@ function start(saved) {
 }
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => {
-  if (G.demo || ['over', 'clear', 'result'].includes(G.state) || G.lives < 1) return {};
+  if (G.demo || ['over', 'finale', 'clear', 'result'].includes(G.state) || G.lives < 1) return {};
   const map = Array(grid.length * COLS).fill(0); bricks.forEach(b => { map[b.r * COLS + b.c] = b.hp; });
   return { v: 3, level: G.level, score: G.score, lives: G.lives, nextLife: G.nextLife, map,
-    treasure: { slots: G.slots, relicGot: G.relicGot, relic: G.relic && [G.relic.r, G.relic.c], gems: bricks.filter(b => b.gem !== undefined).map(b => [b.r, b.c, b.gem]) } };
+    treasure: { slots: G.slots, relicGot: G.relicGot, relic: G.relic && [G.relic.r, G.relic.c], words: G.words, gems: bricks.filter(b => b.gem !== undefined).map(b => [b.r, b.c, b.gem]) } };
 });
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
