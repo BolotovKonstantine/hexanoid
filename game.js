@@ -25,7 +25,7 @@ const CAPS = {
   N: { color: '#5b3a6e', name: ['Короткая ракетка', 'Short paddle'], w: 12, bad: true, time: 14 },
   F: { color: '#5b3a6e', name: ['Быстрый мяч', 'Fast ball'], w: 12, bad: true, time: 9 },
   R: { color: '#5b3a6e', name: ['Всё наоборот', 'Reversed controls'], w: 9, bad: true, time: 9 },
-  M: { color: '#5b3a6e', name: ['Туман тьмы', 'Mist of darkness'], w: 10, bad: true, time: 10 },
+  M: { color: '#5b3a6e', name: ['Тёмная мгла', 'Mist of darkness'], w: 10, bad: true, time: 10 },
 };
 
 const RELIC_K = 10, RELIC_AGAIN = 3, SET_K = 30; // караты за реликвию, за повторную и за полную коллекцию главы
@@ -272,7 +272,7 @@ function writeVerse(force) {
   pageTex.needsUpdate = true;
 }
 document.fonts?.ready.then(() => writeVerse(true));
-// Туман тьмы: тёмные клубы над полем, видно только вокруг мячей и у ракетки
+// Тёмная мгла: тёмные клубы над полем, видно только вокруг мячей и у ракетки
 const mist = new THREE.Mesh(new THREE.PlaneGeometry(FW, FH), new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, depthTest: false, uniforms: { fog: shot.fog, time: { value: 0 }, eyes: { value: [0, 1, 2].map(() => new THREE.Vector2(0, -99)) } },
   vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
